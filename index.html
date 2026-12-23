@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;500;600;700;800&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -74,19 +74,41 @@
     <div class="aurora" aria-hidden="true"></div>
     <div class="pattern" aria-hidden="true"></div>
     <div class="wrap hero-in">
-      <p class="kicker"><i></i>نادي طلابي · جامعة الإمام محمد بن سعود الإسلامية</p>
-      <h1 id="h-hero">نرشدك.. <em>لتحقق طموحك</em></h1>
-      <p class="lead">نساعدك تفهم نظامك الأكاديمي، وتخطط مسارك، وتتجاوز التحديات بوعي.</p>
-      <div class="cta">
-        <a class="btn btn-gold" href="#join">انضم للنادي
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
-        <a class="btn btn-line" href="#calendar">التقويم الأكاديمي</a>
+      <div class="hero-txt">
+        <p class="kicker"><i></i>نادي طلابي · جامعة الإمام محمد بن سعود الإسلامية</p>
+        <h1 id="h-hero">نرشدك.. <em>لتحقق طموحك</em></h1>
+        <p class="lead">نساعدك تفهم نظامك الأكاديمي، وتخطط مسارك، وتتجاوز التحديات بوعي.</p>
+        <div class="cta">
+          <a class="btn btn-gold" href="#join">انضم للنادي
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+          <a class="btn btn-line" href="#calendar">التقويم الأكاديمي</a>
+        </div>
+        <button class="next" id="nextCard" type="button" hidden>
+          <span class="next-n"><span><b id="nextNum"></b><small id="nextUnit"></small></span></span>
+          <span class="next-t"><small>القادم في التقويم</small><b id="nextTitle"></b><span id="nextDate"></span></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
       </div>
-      <button class="next" id="nextCard" type="button" hidden>
-        <span class="next-n"><span><b id="nextNum"></b><small id="nextUnit"></small></span></span>
-        <span class="next-t"><small>القادم في التقويم</small><b id="nextTitle"></b><span id="nextDate"></span></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </button>
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 480 480" fill="none">
+          <defs>
+            <radialGradient id="artC" cx="50%" cy="38%" r="65%"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></radialGradient>
+          </defs>
+          <circle cx="240" cy="240" r="214" class="orbit"/>
+          <rect x="18" y="70" width="176" height="54" rx="27" class="pl a"/>
+          <rect x="300" y="38" width="150" height="54" rx="27" class="pl b"/>
+          <rect x="352" y="132" width="110" height="54" rx="27" class="pl gold"/>
+          <rect x="4" y="318" width="138" height="54" rx="27" class="pl b"/>
+          <rect x="300" y="372" width="168" height="54" rx="27" class="pl a"/>
+          <rect x="96" y="410" width="132" height="44" rx="22" class="pl line"/>
+          <rect x="40" y="168" width="70" height="40" rx="20" class="pl line"/>
+          <circle cx="240" cy="240" r="148" fill="url(#artC)" class="disc"/>
+          <circle cx="240" cy="240" r="148" class="ring1"/>
+          <circle cx="388" cy="292" r="6" class="dot"/>
+          <circle cx="86" cy="262" r="4" class="dot"/>
+        </svg>
+        <img class="art-logo" src="assets/logo-w.webp" alt="" width="360" height="347">
+      </div>
     </div>
   </section>
 

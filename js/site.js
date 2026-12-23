@@ -44,6 +44,8 @@
     if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
   }), { rootMargin: "-45% 0px -50% 0px" });
   links.forEach(a => { const s = $(a.getAttribute("href")); if (s) spy.observe(s); });
+  const heroEl = $("#top");
+  if (heroEl) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.remove("on")); }), { rootMargin: "-45% 0px -50% 0px" }).observe(heroEl);
 
   /* ———— الظهور عند التمرير ———— */
   const rv = new IntersectionObserver(es => es.forEach(e => {
