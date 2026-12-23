@@ -10,9 +10,12 @@
 <meta property="og:description" content="نرشدك.. لتحقق طموحك. التقويم الأكاديمي، فعاليات النادي، والاستعلام عن الساعات التطوعية.">
 <meta property="og:image" content="https://advisingclubimamu.netlify.app/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#020C25">
+<meta name="theme-color" content="#06102a">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الإرشاد">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
@@ -121,10 +124,59 @@
         <div class="stat" id="stHours" hidden><b data-count="0" id="stHoursN">0</b><span>ساعة تطوعية قدّمها أعضاؤنا</span></div>
         <div class="stat" id="stVol" hidden><b data-count="0" id="stVolN">0</b><span>عضو متطوع</span></div>
         <div class="stat"><b data-count="0" id="stEvents">0</b><span>فعالية هذا الفصل</span></div>
-        <div class="stat"><b data-count="5">0</b><span>إدارات و١٢ لجنة</span></div>
+        <div class="stat"><b data-count="5">0</b><span>إدارات و12 لجنة</span></div>
       </div>
     </div>
   </div>
+
+  <!-- ═══ وضع الاختبارات (يظهر تلقائياً) ═══ -->
+  <section class="sec exams" id="exams" aria-labelledby="h-exams" hidden>
+    <div class="wrap">
+      <div class="head center">
+        <p class="eyebrow">وضع الاختبارات</p>
+        <h2 id="h-exams">جاهز للنهائيات؟</h2>
+        <p id="exSub">جهزنا لك عُدّة المذاكرة في مكان واحد. بالتوفيق 🤍</p>
+      </div>
+      <div class="ex-grid">
+        <div class="ex-card pomo" id="pomo">
+          <div class="ex-h"><b>مؤقت المذاكرة</b><small id="pomoDone">0 جلسات اليوم</small></div>
+          <div class="seg pomo-modes" role="tablist">
+            <button class="on" type="button" data-min="25">مذاكرة 25</button>
+            <button type="button" data-min="5">استراحة 5</button>
+            <button type="button" data-min="15">طويلة 15</button>
+          </div>
+          <div class="pomo-ring">
+            <svg viewBox="0 0 220 220" aria-hidden="true"><circle class="t" cx="110" cy="110" r="98"/><circle class="v" id="pomoArc" cx="110" cy="110" r="98"/></svg>
+            <div><b id="pomoTime">25:00</b><small id="pomoLbl">جلسة تركيز</small></div>
+          </div>
+          <div class="pomo-acts">
+            <button class="btn btn-gold" id="pomoGo" type="button">ابدأ</button>
+            <button class="btn btn-line" id="pomoReset" type="button">إعادة</button>
+          </div>
+        </div>
+
+        <div class="ex-card need" id="need">
+          <div class="ex-h"><b>كم أحتاج في النهائي؟</b><small>احسبها قبل لا تذاكر</small></div>
+          <div class="need-f">
+            <label>درجتك قبل النهائي<span class="io"><input id="nHave" inputmode="decimal" placeholder="45"><em>من</em><input id="nOf" inputmode="decimal" value="60"></span></label>
+            <label>التقدير اللي تبيه
+              <select id="nWant">
+                <option value="95">A+ (95)</option><option value="90" selected>A (90)</option><option value="85">B+ (85)</option><option value="80">B (80)</option>
+                <option value="75">C+ (75)</option><option value="70">C (70)</option><option value="65">D+ (65)</option><option value="60">D — نجاح (60)</option>
+              </select>
+            </label>
+          </div>
+          <div class="need-out" id="nOut" aria-live="polite"><b>—</b><span>اكتب درجتك قبل النهائي</span></div>
+        </div>
+
+        <div class="ex-card prep" id="prep">
+          <div class="ex-h"><b>قبل ما تطلع للاختبار</b><small id="prepCount">0 / 5</small></div>
+          <ul class="checklist" id="checklist"></ul>
+          <div class="tip-day"><small>نصيحة اليوم</small><p id="tipDay"></p></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- ═══ التقويم ═══ -->
   <section class="sec" id="calendar" aria-labelledby="h-cal">
@@ -175,13 +227,17 @@
           </div>
         </div>
 
-        <div class="cal-foot">
-          <span>الرقم الصغير تحت اليوم هو التاريخ الهجري · تأكد دائماً من التقويم الرسمي للجامعة</span>
-          <button class="btn btn-line btn-sm" id="icsAll" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-            أضف كل المواعيد لجوالك
-          </button>
+
         </div>
+      <div class="cal-foot">
+          <span>اشترك مرة وحدة، وأي موعد جديد ينضاف لتقويم جوالك تلقائياً مع تذكير قبلها بيوم 🔔</span>
+          <div class="sub-wrap">
+          <a class="btn btn-gold btn-sm" id="subCal" href="webcal://advisingclubimamu.netlify.app/calendar.ics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            اشترك في التقويم
+          </a>
+          <a class="btn btn-line btn-sm" id="subG" href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fadvisingclubimamu.netlify.app%2Fcalendar.ics" target="_blank" rel="noopener">قوقل كالندر</a>
+          </div>
         </div>
       </div>
     </div>
@@ -201,10 +257,13 @@
       <div class="hours-band" data-rv>
         <div>
           <h3>كل فعالية تحضرها تنحسب لك</h3>
-          <p>اكتب رقمك الجامعي واعرف عدد ساعاتك التطوعية في النادي خلال ثواني.</p>
+          <p>اعرف ساعاتك التطوعية برقمك الجامعي، أو شوف فصلك كامل كقصة تشاركها.</p>
         </div>
-        <a class="btn btn-gold" href="volunteer-hours.html">استعلم عن ساعاتك
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+        <div class="band-acts">
+          <a class="btn btn-line" href="wrapped.html">✨ ملخّص فصلك</a>
+          <a class="btn btn-gold" href="volunteer-hours.html">استعلم عن ساعاتك
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+        </div>
       </div>
     </div>
   </section>
@@ -358,6 +417,11 @@
           <li>تحب العمل الجماعي وتبغى تساهم في الفعاليات</li>
           <li>تبغى ساعات تطوعية معتمدة</li>
         </ul>
+        <button class="quiz-cta" id="quizOpen" type="button">
+          <span class="qc-ico" aria-hidden="true">🧩</span>
+          <span><b>وش لجنتك؟</b><small>6 أسئلة سريعة تقترح لك اللجنة اللي تشبهك من 12 لجنة</small></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
       </div>
       <form class="card" id="joinForm" novalidate data-rv>
         <label class="full">الاسم الكامل<input name="name" required autocomplete="name"></label>
@@ -424,6 +488,16 @@
   </div>
 </footer>
 
+<dialog class="quiz" id="quiz" aria-labelledby="qzTitle">
+  <div class="qz-in">
+    <div class="qz-top">
+      <div class="qz-bar"><i id="qzBar"></i></div>
+      <button class="icon-btn" id="qzClose" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="qzBody"></div>
+  </div>
+</dialog>
+
 <div class="bot" id="bot">
   <div class="bot-tip" id="botTip" role="status" hidden></div>
   <div class="bot-panel" id="botPanel" role="dialog" aria-label="سند، مساعد النادي" hidden>
@@ -434,10 +508,17 @@
     </div>
     <div id="botHome">
       <p class="bot-msg" id="botMsg">هلا! أنا سند 👋 وش تبي تسوي؟</p>
+      <div class="bot-chat" id="botChat" aria-live="polite"></div>
+      <form class="bot-ask" id="botAsk" autocomplete="off">
+        <input id="botQ" placeholder="اسألني… مثلاً: متى الاختبارات؟" aria-label="اكتب سؤالك لسند">
+        <button type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      </form>
       <div class="bot-acts">
         <button class="bot-act" type="button" data-view="gpa">🧮 احسب معدلك</button>
         <a href="#calendar" data-bot>📅 مواعيد الفصل</a>
         <a href="volunteer-hours.html">⏱️ كم ساعاتي التطوعية؟</a>
+        <a href="wrapped.html">✨ ملخّص فصلي</a>
+        <button class="bot-act2" type="button" data-quiz>🧩 وش لجنتك؟</button>
         <a href="#tools" data-bot>🧭 وين أروح؟ دليل الخدمات</a>
         <a href="#events" data-bot>📸 فعاليات النادي</a>
         <a href="#faq-sec" data-bot>❓ أسئلة شائعة</a>

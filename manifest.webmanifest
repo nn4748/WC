@@ -1,0 +1,22 @@
+{
+  "name": "نادي الإرشاد الأكاديمي",
+  "short_name": "الإرشاد",
+  "description": "التقويم الأكاديمي، حاسبة المعدل، ساعاتك التطوعية، وكل أدوات الطالب في مكان واحد.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#06102a",
+  "theme_color": "#06102a",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "حاسبة المعدل", "url": "/#gpa", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "ساعاتي التطوعية", "url": "/volunteer-hours.html", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "ملخّص فصلي", "url": "/wrapped.html", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

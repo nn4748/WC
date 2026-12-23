@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ملخّص فصلك · نادي الإرشاد الأكاديمي</title>
+<meta name="description" content="فصلك مع نادي الإرشاد الأكاديمي في قصة: ساعاتك، مهامك، وأكثر شهر نشطت فيه.">
+<meta property="og:title" content="ملخّص فصلك مع نادي الإرشاد الأكاديمي ✨">
+<meta property="og:image" content="https://advisingclubimamu.netlify.app/assets/og.jpg">
+<meta name="theme-color" content="#06102a">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;background:#040b1f;overflow:hidden}
+  .wr-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(16px,4vw,28px);position:relative;z-index:5}
+  .wr-top .brand small{color:var(--mu2)}
+  .stage{flex:1;display:grid;place-items:center;padding:0 16px 18px;min-height:0}
+  .story{position:relative;width:min(420px,100%);height:min(760px,100%);border-radius:28px;overflow:hidden;isolation:isolate;background:#06102a;border:1px solid rgba(214,226,245,.1);box-shadow:0 40px 90px -40px rgba(0,0,0,.9)}
+  .story::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(80% 50% at 85% 0%,rgba(13,45,84,.9),transparent 70%),radial-gradient(60% 40% at 0% 100%,rgba(220,189,130,.12),transparent 70%)}
+  .bars{position:absolute;top:14px;inset-inline:16px;display:flex;gap:4px;z-index:4}
+  .bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+  .bars i.on{background:var(--gold)}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:56px 28px 92px;text-align:center;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .45s var(--ease),transform .45s var(--ease),visibility .45s}
+  .slide.on{opacity:1;visibility:visible;transform:none}
+  .slide .k{font-size:.86rem;font-weight:600;color:var(--gold);letter-spacing:.02em}
+  .slide h2{margin-top:10px;font-size:clamp(1.6rem,6.5vw,2.1rem);font-weight:600;line-height:1.35}
+  .slide p{margin-top:12px;color:var(--mu);font-size:1rem}
+  .big{font-family:var(--f-head);font-weight:600;font-size:clamp(5.5rem,30vw,8.5rem);line-height:1;color:var(--gold);font-variant-numeric:tabular-nums;margin-top:8px}
+  .big small{display:block;margin-top:6px;font-size:1.05rem;font-weight:500;color:var(--tx)}
+  .pill-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+  .pill-row span{padding:8px 16px;border-radius:999px;border:1px solid var(--bd2);font-size:.9rem}
+  .pill-row span b{color:var(--gold)}
+  .chart{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:170px;margin:26px auto 0;width:100%;max-width:300px}
+  .chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;height:100%}
+  .chart i{display:block;width:100%;min-height:6px;border-radius:10px 10px 4px 4px;background:rgba(214,226,245,.14);transition:height .8s var(--ease)}
+  .chart .hot i{background:var(--gold)}
+  .chart small{font-size:.74rem;color:var(--mu)}
+  .chart .hot small{color:var(--gold);font-weight:600}
+  .chart em{font-style:normal;font-size:.72rem;color:var(--mu2)}
+  .ring{position:relative;width:200px;height:200px;margin:22px auto 0}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:10}
+  .ring .t{stroke:rgba(214,226,245,.12)}
+  .ring .v{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:553;stroke-dashoffset:553;transition:stroke-dashoffset 1.2s var(--ease)}
+  .ring b{position:absolute;inset:0;display:grid;place-content:center;font-family:var(--f-head);font-size:3rem;font-weight:600;color:var(--gold)}
+  .ring b small{font-size:.9rem;color:var(--mu);font-weight:500}
+  .share-img{width:62%;max-width:230px;margin:6px auto 0;border-radius:16px;border:1px solid var(--bd2);box-shadow:var(--shadow)}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+  .nav-zone{position:absolute;top:0;bottom:0;z-index:3;width:30%;border:0;background:transparent;cursor:pointer}
+  .nav-zone.prev{inset-inline-start:0}
+  .nav-zone.next{inset-inline-end:0;width:70%}
+  .story.final .nav-zone{display:none}
+  .foot-nav{position:absolute;bottom:18px;inset-inline:18px;z-index:4;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+  .foot-nav > *{pointer-events:auto}
+  .foot-nav small{color:var(--mu2);font-size:.78rem}
+  .tap-next{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:999px;border:0;background:var(--gold);color:var(--on-gold);font-weight:600;font-size:.9rem}
+  .tap-next svg{width:16px;height:16px;transform:scaleX(-1)}
+  .story.final .tap-next{visibility:hidden}
+  /* شاشة الإدخال */
+  .gate{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:center;padding:32px 26px;background:#06102a;text-align:center}
+  .gate::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 45% at 50% 0%,rgba(13,45,84,.95),transparent 70%)}
+  .gate .spark{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#163a6a,#081a3a);border:1px solid rgba(220,189,130,.45)}
+  .gate .spark img{width:52%}
+  .gate h1{font-size:clamp(1.8rem,7vw,2.2rem);font-weight:600}
+  .gate p{margin:10px auto 24px;color:var(--mu);max-width:30ch}
+  .gate form{display:flex;gap:8px;padding:6px;border-radius:999px;border:1px solid var(--bd2);background:rgba(255,255,255,.03)}
+  .gate form:focus-within{border-color:var(--gold)}
+  .gate input{flex:1;min-width:0;border:0;background:transparent;padding:8px 14px;font-size:1.1rem;letter-spacing:.06em;outline:none;direction:ltr;text-align:right;color:var(--tx)}
+  .gate input::placeholder{letter-spacing:0;color:var(--mu2)}
+  .gate .msg{margin-top:14px}
+  .gate .tiny{margin-top:18px;font-size:.78rem;color:var(--mu2)}
+  @media (max-width:520px){.stage{padding:0 10px 10px}.story{height:100%;border-radius:22px}}
+  @media (prefers-reduced-motion:reduce){.slide,.chart i,.ring .v{transition:none}}
+</style>
+</head>
+<body>
+<header class="wr-top">
+  <a class="brand" href="index.html" aria-label="نادي الإرشاد الأكاديمي، الرئيسية">
+    <img src="assets/logo-w.webp" alt="" width="42" height="40">
+    <span><b>نادي الإرشاد الأكاديمي</b><small>ملخّص الفصل</small></span>
+  </a>
+  <a class="btn btn-line btn-sm" href="index.html">الرئيسية</a>
+</header>
+
+<main class="stage">
+  <section class="story" id="story" aria-live="polite">
+    <div class="gate" id="gate">
+      <div class="spark"><img src="assets/logo-w.webp" alt=""></div>
+      <h1>فصلك معنا، في قصة ✨</h1>
+      <p>اكتب رقمك الجامعي ونرجع معك لكل ساعة عطاء قدمتها هالفصل.</p>
+      <form id="wf" novalidate>
+        <input id="wid" inputmode="numeric" autocomplete="off" placeholder="الرقم الجامعي" aria-label="الرقم الجامعي">
+        <button class="btn btn-gold" id="wgo" type="submit">ابدأ</button>
+      </form>
+      <p class="msg bad" id="werr" role="alert" hidden></p>
+      <p class="tiny">نعرض اسمك الأول وأرقامك فقط، وما نحفظ شيء.</p>
+    </div>
+
+    <div class="bars" id="bars" aria-hidden="true"></div>
+    <div id="slides"></div>
+    <button class="nav-zone prev" id="zPrev" type="button" aria-label="السابق"></button>
+    <button class="nav-zone next" id="zNext" type="button" aria-label="التالي"></button>
+    <div class="foot-nav" id="footNav" hidden>
+      <small id="pos"></small>
+      <button class="tap-next" id="bNext" type="button">التالي <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </section>
+</main>
+
+<script src="js/wrapped.js"></script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script>
+</body>
+</html>

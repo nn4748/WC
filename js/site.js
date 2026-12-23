@@ -211,7 +211,7 @@
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
-  $("#icsAll").addEventListener("click", () => downloadICS(evs, "academic-calendar-1448.ics"));
+  const icsAll = $("#icsAll"); if (icsAll) icsAll.addEventListener("click", () => downloadICS(evs, "academic-calendar-1448.ics"));
 
   // تقدم الفصل
   (function term() {
@@ -553,6 +553,77 @@
     $$("[data-view]", botPanel).forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
     $("#gpaBack").addEventListener("click", () => showView("home"));
     $$("[data-open-gpa]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); if (typeof setSheet === "function") setSheet(false); setOpen(true); showView("gpa"); }));
+    /* ———— سند يفهم الأسئلة المكتوبة ———— */
+    const norm = t => String(t).toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[^\u0621-\u064Aa-z0-9\s]/g, " ");
+    const STOP = new Set("متي كيف وش ايش شنو هل في من علي عن الي او و ابي ابغي ابغا ودي عندي انا اذا لو كم يا لي ما مو هو هي هذا هذي اللي فيه بعد قبل ممكن طيب يعني الحين".split(" "));
+    const toks = t => norm(t).split(/\s+/).map(w => w.replace(/^(وال|بال|فال|لل|ال)/, "")).filter(w => w.length > 1 && !STOP.has(w));
+    const overlap = (a, b) => { const B = new Set(b); let n = 0; a.forEach(w => { if (B.has(w) || [...B].some(x => x.length > 3 && w.length > 3 && (x.startsWith(w.slice(0, 4)) || w.startsWith(x.slice(0, 4))))) n++; }); return n; };
+    const chat = $("#botChat");
+    const say = (who, nodes) => {
+      const m = el("div", "bc " + who);
+      [].concat(nodes).forEach(n => m.append(typeof n === "string" ? document.createTextNode(n) : n));
+      chat.append(m);
+      while (chat.children.length > 6) chat.firstChild.remove();
+      chat.scrollTop = chat.scrollHeight;
+      m.scrollIntoView({ block: "nearest" });
+    };
+    const link = (txt, href, fn) => { const a = el("a", "bc-link", txt); a.href = href; if (fn) a.addEventListener("click", e => { e.preventDefault(); fn(); }); else if (href.startsWith("#")) a.addEventListener("click", () => setOpen(false)); return a; };
+    const dateAr = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { weekday: "long", day: "numeric", month: "long" });
+    const relDays = d => { const n = diffDays(today, d); return n < 0 ? "مضى" : n === 0 ? "اليوم" : n === 1 ? "بكرة" : n === 2 ? "بعد يومين" : "بعد " + n + (n <= 10 ? " أيام" : " يوم"); };
+
+    function answer(q) {
+      const n = norm(q), T = toks(q);
+      if (/معدل|gpa|تراكمي|فصلي/.test(n) && !/رفع|ارفع|نصيح/.test(n)) return [["أكيد! افتح لك حاسبة المعدل 🧮 "], link("افتح الحاسبة", "#gpa", () => showView("gpa"))];
+      if (/ساعات|ساعاتي|تطوع/.test(n)) return [["تقدر تشوف مجموع ساعاتك برقمك الجامعي، وملخّص فصلك كامل كقصة ✨ "], link("ساعاتي", "volunteer-hours.html"), " · ", link("ملخّص فصلي", "wrapped.html")];
+      if (/لجن|انضم|انضمام|اسجل في النادي|عضويه/.test(n)) return [["عندنا 12 لجنة! جرّب اختبار «وش لجنتك؟» ويقترح لك الأنسب 🧩 "], link("ابدأ الاختبار", "#join", () => { setOpen(false); $("#quizOpen").click(); })];
+      if (/^(مرحبا|هلا|اهلا|السلام|سلام|هاي|hi|hello)/.test(n.trim())) return [["هلا والله 👋 اسألني عن مواعيد التقويم، الاعتذار والحذف والإضافة، المعدل، الساعات، أو لجان النادي."]];
+      if (/شكرا|يعطيك العافيه|مشكور/.test(n)) return [["العفو، بالتوفيق 🤍"]];
+      if (/مذاكر|بومودورو|مؤقت|كم احتاج/.test(n) && !$("#exams").hidden) return [["جهزنا لك عُدّة الاختبارات: مؤقت مذاكرة وحاسبة «كم أحتاج في النهائي» 📚 "], link("افتح العُدّة", "#exams")];
+      // مواعيد التقويم
+      const when = /متي|موعد|كم باقي|تاريخ|يبدا|تبدا|ينزل|تنزل|اجازه|اختبار|مكافا/.test(n);
+      let bestEv = null, bestS = 0;
+      evs.forEach(e => { const s = overlap(T, toks(e.t + " " + (S.types[e.type] ? S.types[e.type].label : ""))); const up = e.e2 >= today ? .5 : 0; if (s && s + up > bestS) { bestS = s + up; bestEv = e; } });
+      const evAns = () => {
+        const same = evs.filter(e => e.t === bestEv.t && e.e2 >= today);
+        const e = same[0] || bestEv;
+        const out = [[e.t + ": " + dateAr.format(e.s) + (e.e2 > e.s ? " إلى " + dateAr.format(e.e2) : "") + " (" + relDays(e.s) + ") 📅 "], link("شوف التقويم", "#calendar")];
+        if (e.type === "exam" && !$("#exams").hidden) out.push(" · ", link("عُدّة الاختبارات", "#exams"));
+        return out;
+      };
+      // الأسئلة الشائعة ودليل الخدمات
+      const pool = [];
+      (S.faq || []).forEach(([fq, fa]) => pool.push({ s: overlap(T, toks(fq)) * 2 + overlap(T, toks(fa)) * .5, a: fa, l: ["الأسئلة الشائعة", "#faq-sec"] }));
+      (S.services || []).forEach(sv => pool.push({ s: overlap(T, toks(sv[0])) * 2 + overlap(T, toks(sv[3])) * .6, a: sv[0] + ": " + sv[3] + " الجهة: " + sv[2] + ". 💡 " + sv[4], l: ["دليل الخدمات", "#tools"] }));
+      pool.sort((a, b) => b.s - a.s);
+      if (bestEv && when) return evAns();
+      if (pool[0] && pool[0].s >= 2) return [[pool[0].a + " "], link(pool[0].l[0], pool[0].l[1])];
+      if (bestEv && bestS >= 1.5) return evAns();
+      if (bestEv) return [[bestEv.t + ": " + dateAr.format(bestEv.s) + " (" + relDays(bestEv.s) + ") 📅"]];
+      return [["ما لقيت جواب أكيد 🤔 جرّب تكتبها بطريقة ثانية، أو راسل النادي: "], link("advisingclub.imamu@gmail.com", "mailto:advisingclub.imamu@gmail.com")];
+    }
+    $("#botAsk").addEventListener("submit", e => {
+      e.preventDefault();
+      const q = $("#botQ").value.trim();
+      if (!q) return;
+      say("me", q);
+      $("#botQ").value = "";
+      const a = answer(q);
+      say("sanad", a.flat());
+    });
+
+    /* ———— تثبيت الموقع كتطبيق ———— */
+    let deferred = null;
+    const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const instBtn = el("button", "bot-act2", "📲 ثبّت الموقع كتطبيق"); instBtn.type = "button"; instBtn.hidden = true;
+    $(".bot-acts", botPanel).append(instBtn);
+    if (!standalone && ios) instBtn.hidden = false;
+    addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; instBtn.hidden = false; });
+    instBtn.addEventListener("click", async () => {
+      if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; instBtn.hidden = true; }
+      else say("sanad", "في الآيفون: اضغط زر المشاركة ⬆️ تحت في سفاري، بعدين «إضافة إلى الشاشة الرئيسية» ✅");
+    });
+    if (location.hash === "#gpa") { setOpen(true); showView("gpa"); }
     botBtn.addEventListener("click", () => setOpen(botPanel.hidden));
     $("#botX").addEventListener("click", () => setOpen(false));
     $$("[data-bot]", botPanel).forEach(a => a.addEventListener("click", () => setOpen(false)));
@@ -561,6 +632,168 @@
 
   }
 
+  /* ———— وضع الاختبارات: يظهر تلقائياً قبل النهائيات بأسبوعين لين نهايتها ———— */
+  const FN = S.term.finals;
+  const exSec = $("#exams");
+  if (FN && exSec) {
+    const fS = D(FN.start), fE = D(FN.end);
+    const on = diffDays(today, fS) <= 14 && today <= fE;
+    if (on) {
+      exSec.hidden = false;
+      document.body.classList.add("exam-mode");
+      const left = diffDays(today, fS);
+      const ar = n => n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n + (n <= 10 ? " أيام" : " يوم");
+      $("#h-exams").textContent = left > 0 ? "باقي " + ar(left) + " على النهائيات" : "اليوم " + (diffDays(fS, today) + 1) + " من أيام الاختبارات";
+      $("#exSub").textContent = left > 0 ? "خطط مذاكرتك من الحين، وجهزنا لك العُدّة كاملة هنا. بالتوفيق 🤍" : "شد حيلك، باقي القليل 💪 كل اللي تحتاجه للمذاكرة هنا.";
+    }
+
+    /* مؤقت المذاكرة */
+    const tKey = "pomo-" + today.toISOString().slice(0, 10);
+    let done = +(localStorage.getItem(tKey) || 0), total = 25 * 60, rem = total, timer = null, endAt = 0;
+    const arc = $("#pomoArc"), C = 2 * Math.PI * 98, baseTitle = document.title;
+    arc.style.strokeDasharray = C;
+    const toAr = n => String(n);
+    const sess = n => n === 1 ? "جلسة وحدة" : n === 2 ? "جلستين" : toAr(n) + (n >= 3 && n <= 10 ? " جلسات" : " جلسة");
+    const paint = () => {
+      const m = Math.floor(rem / 60), sec = rem % 60, t = String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+      $("#pomoTime").textContent = t;
+      arc.style.strokeDashoffset = C * (1 - rem / total);
+      document.title = timer ? "⏳ " + t + " · مذاكرة" : baseTitle;
+      $("#pomoDone").textContent = (done ? sess(done) : "0 جلسات") + " اليوم";
+    };
+    const beep = () => {
+      try {
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        [0, .25, .5].forEach(d => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.0001, ac.currentTime + d); g.gain.exponentialRampToValueAtTime(.25, ac.currentTime + d + .02); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d + .2); o.connect(g).connect(ac.destination); o.start(ac.currentTime + d); o.stop(ac.currentTime + d + .22); });
+      } catch (e) {}
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    };
+    const stop = () => { clearInterval(timer); timer = null; $("#pomoGo").textContent = rem < total ? "كمّل" : "ابدأ"; paint(); };
+    const tick = () => {
+      rem = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+      if (rem === 0) {
+        stop(); beep();
+        const focus = total === 25 * 60;
+        if (focus) { done++; try { localStorage.setItem(tKey, done); } catch (e) {} }
+        $("#pomoLbl").textContent = focus ? "أحسنت! خذ استراحة ☕" : "يلا نرجع نركز 📚";
+        rem = total; $("#pomoGo").textContent = "ابدأ";
+      }
+      paint();
+    };
+    $("#pomoGo").addEventListener("click", () => {
+      if (timer) return stop();
+      endAt = Date.now() + rem * 1000; timer = setInterval(tick, 250);
+      $("#pomoGo").textContent = "إيقاف مؤقت"; $("#pomoLbl").textContent = total === 25 * 60 ? "جلسة تركيز" : "استراحة";
+      paint();
+    });
+    $("#pomoReset").addEventListener("click", () => { clearInterval(timer); timer = null; rem = total; $("#pomoGo").textContent = "ابدأ"; paint(); });
+    $$(".pomo-modes button").forEach(b => b.addEventListener("click", () => {
+      $$(".pomo-modes button").forEach(x => x.classList.toggle("on", x === b));
+      clearInterval(timer); timer = null; total = rem = +b.dataset.min * 60;
+      $("#pomoLbl").textContent = b.dataset.min === "25" ? "جلسة تركيز" : "استراحة";
+      $("#pomoGo").textContent = "ابدأ"; paint();
+    }));
+    paint();
+
+    /* كم أحتاج في النهائي؟ */
+    const nNum = v => parseFloat(String(v).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace("٫", "."));
+    const need = () => {
+      const have = nNum($("#nHave").value), of = nNum($("#nOf").value) || 60, want = +$("#nWant").value, fin = 100 - of;
+      const out = $("#nOut"); out.className = "need-out";
+      if (!(have >= 0) || have > of || fin <= 0) { out.innerHTML = "<b>—</b><span>اكتب درجتك قبل النهائي</span>"; return; }
+      const req = Math.max(0, want - have);
+      const b = el("b"), sp = el("span");
+      if (req === 0) { out.classList.add("ok"); b.textContent = "مضمونة ✓"; sp.textContent = "وصلت للتقدير قبل النهائي، النهائي بس يرفعك أكثر."; }
+      else if (req > fin) { out.classList.add("no"); b.textContent = "صعبة هالمرة"; const best = [95, 90, 85, 80, 75, 70, 65, 60].find(g => g - have <= fin); const names = { 95: "A+", 90: "A", 85: "B+", 80: "B", 75: "C+", 70: "C", 65: "D+", 60: "D" }; sp.textContent = best ? "تقدر توصل لـ " + names[best] + " إذا جبت " + (best - have).toFixed(1).replace(/\.0$/, "") + " من " + fin + "." : "تواصل مع مرشدك الأكاديمي يساعدك تخطط 🤝"; }
+      else { b.textContent = req.toFixed(1).replace(/\.0$/, "") + " من " + fin; sp.textContent = "تحتاجها في النهائي (" + Math.round(req / fin * 100) + "٪ من درجته)" + (req / fin > .85 ? "، شد حيلك 💪" : req / fin < .5 ? "، في المتناول 👌" : "."); }
+      out.textContent = ""; out.append(b, sp);
+    };
+    ["#nHave", "#nOf", "#nWant"].forEach(s2 => $(s2).addEventListener("input", need));
+    need();
+
+    /* قائمة التجهيز ونصيحة اليوم */
+    const items = ["البطاقة الجامعية", "عرفت القاعة ووقت الاختبار", "أقلام وآلة حاسبة إذا يسمح فيها", "نمت 7 ساعات على الأقل", "فطرت وشربت موية"];
+    const cKey = "prep-" + today.toISOString().slice(0, 10);
+    let ck; try { ck = JSON.parse(localStorage.getItem(cKey)) || []; } catch (e) { ck = []; }
+    const cl = $("#checklist");
+    const cnt = () => { $("#prepCount").textContent = toAr(ck.length) + " / " + toAr(items.length); };
+    items.forEach((t, i) => {
+      const li = el("li"), lb = el("label"), cb = el("input"); cb.type = "checkbox"; cb.checked = ck.includes(i);
+      cb.addEventListener("change", () => { ck = cb.checked ? [...new Set([...ck, i])] : ck.filter(x => x !== i); try { localStorage.setItem(cKey, JSON.stringify(ck)); } catch (e) {} cnt(); });
+      lb.append(cb, el("span", "", t)); li.append(lb); cl.append(li);
+    });
+    cnt();
+    const tips = [
+      "ابدأ بالمادة الأصعب وأنت في قمة تركيزك، وخل الأسهل لآخر اليوم.",
+      "اشرح الدرس بصوت عالي كأنك تدرّسه لأحد، إذا قدرت تشرحه فأنت فاهمه.",
+      "حل اختبارات سابقة بوقت محدد، هي أقرب تدريب للاختبار الحقيقي.",
+      "جوالك بعيد عنك وقت جلسة التركيز، حتى لو مقلوب جنبك يشتتك.",
+      "النوم مو وقت ضايع، المخ يثبت اللي ذاكرته وأنت نايم.",
+      "لخّص كل فصل في ورقة وحدة، وراجعها قبل الاختبار بساعة.",
+      "في الاختبار ابدأ بالأسئلة اللي تعرفها، وارجع للصعبة بعدين.",
+      "اشرب موية كثير ولا تكثر قهوة ليلة الاختبار."
+    ];
+    $("#tipDay").textContent = tips[Math.floor(today / 864e5) % tips.length];
+  }
+
+  /* ———— اختبار «وش لجنتك؟» ———— */
+  const qz = $("#quiz");
+  if (qz && S.quiz) {
+    const body = $("#qzBody"), bar = $("#qzBar");
+    let step = 0, score = {};
+    const toAr = n => String(n);
+    const show = () => {
+      body.textContent = "";
+      bar.style.width = (step / S.quiz.length * 100) + "%";
+      if (step >= S.quiz.length) return result();
+      const [q, opts] = S.quiz[step];
+      body.append(el("p", "qz-k", "سؤال " + toAr(step + 1) + " من " + toAr(S.quiz.length)));
+      const h = el("h3", "", q); h.id = "qzTitle"; body.append(h);
+      const list = el("div", "qz-opts");
+      opts.forEach(([t, keys]) => {
+        const b = el("button", "qz-opt", t); b.type = "button";
+        b.addEventListener("click", () => { keys.split(" ").forEach((k, i) => { score[k] = (score[k] || 0) + (i === 0 ? 2 : 1); }); step++; show(); });
+        list.append(b);
+      });
+      body.append(list);
+      if (step > 0) { const back = el("button", "qz-back", "→ السؤال السابق"); back.type = "button"; back.addEventListener("click", () => { step = 0; score = {}; show(); }); back.textContent = "↺ ابدأ من جديد"; body.append(back); }
+      list.firstChild.focus({ preventScroll: true });
+    };
+    const result = () => {
+      bar.style.width = "100%";
+      const rank = Object.entries(score).sort((a, b) => b[1] - a[1]);
+      const c = S.committees[rank[0][0]], c2 = rank[1] && S.committees[rank[1][0]];
+      const r = el("div", "qz-res");
+      r.append(el("p", "qz-k", "اللجنة اللي تشبهك"));
+      const h = el("h3", "", "لجنة " + c.n); h.id = "qzTitle"; r.append(h);
+      r.append(el("p", "qz-dept", c.d));
+      r.append(el("p", "qz-desc", c.t));
+      const lead = el("p", "qz-lead"); lead.append("بتشتغل مع قائد/ة اللجنة "); lead.append(el("b", "", c.l)); r.append(lead);
+      if (c2) r.append(el("p", "qz-alt", "وتناسبك بعد: لجنة " + c2.n));
+      const acts = el("div", "qz-acts");
+      const join = el("button", "btn btn-gold", "أبغى أنضم لها"); join.type = "button";
+      join.addEventListener("click", () => {
+        qz.close();
+        const f = $("#joinForm");
+        f.interest.value = "التطوع في فعاليات النادي";
+        const note = "اللجنة اللي تناسبني (من اختبار وش لجنتك): لجنة " + c.n;
+        if (!f.why.value.includes("وش لجنتك")) f.why.value = note + (f.why.value ? "\n" + f.why.value : "");
+        $("#join").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+        setTimeout(() => f.name.focus({ preventScroll: true }), 500);
+      });
+      const again = el("button", "btn btn-line", "أعد الاختبار"); again.type = "button";
+      again.addEventListener("click", () => { step = 0; score = {}; show(); });
+      acts.append(join, again); r.append(acts);
+      body.append(r);
+    };
+    const open = () => { step = 0; score = {}; show(); qz.showModal(); };
+    $("#quizOpen").addEventListener("click", open);
+    $$("[data-quiz]").forEach(b => b.addEventListener("click", () => { if (botEl) { botPanel.hidden = true; botEl.classList.remove("open"); } open(); }));
+    $("#qzClose").addEventListener("click", () => qz.close());
+    qz.addEventListener("click", e => { if (e.target === qz) qz.close(); });
+  }
+
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
   $("#yr").textContent = new Date().getFullYear();
   watch();
 })();

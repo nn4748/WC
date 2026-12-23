@@ -42,6 +42,10 @@ function table(rows, want) {
   const cols = { id: col(ID_RE) };
   if (want.includes("name")) cols.name = head.findIndex((c, i) => i !== cols.id && NAME_RE.test(c));
   if (want.includes("nat")) cols.nat = head.findIndex((c, i) => i !== cols.id && NAT_RE.test(c));
+  if (want.includes("meta")) {
+    cols.ts = head.findIndex(c => /timestamp|طابع|التاريخ/i.test(c));
+    cols.dept = head.findIndex(c => /الإدارة|الادارة|اللجنة/.test(c));
+  }
   if (want.includes("hours")) {
     // نفضّل عمود المجموع إذا وُجد، وإلا أول عمود فيه "ساعات"
     const total = head.findIndex(c => /مجموع|إجمالي|اجمالي|total/i.test(c));
@@ -104,7 +108,7 @@ async function load() {
     }
   }
 
-  const hours = table(hRows, ["name", "hours", "nat"]);
+  const hours = table(hRows, ["name", "hours", "nat", "meta"]);
   if (hours.cols.hours < 0) throw new Error("ما لقيت عمود الساعات");
   for (const r of hours.rows) {
     let id = digits(r[hours.cols.id]);
@@ -113,8 +117,19 @@ async function load() {
     if (!map[id]) id = byNat[id] || byNat[nat] || id;
     if (id.length < 5) continue;
     const rec = map[id] || (map[id] = { name: "", min: 0, tasks: 0 });
-    rec.min += minutes(r[hours.cols.hours]);
+    const mm = minutes(r[hours.cols.hours]);
+    rec.min += mm;
     rec.tasks++;
+    // تفاصيل لملخص الفصل: الشهر والإدارة فقط
+    const ts = hours.cols.ts >= 0 ? clean(r[hours.cols.ts]).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/) : null;
+    if (ts) {
+      const k = ts[3] + "-" + ts[2].padStart(2, "0");
+      (rec.months || (rec.months = {}))[k] = (rec.months[k] || 0) + mm;
+      const d = ts[3] + "-" + ts[2].padStart(2, "0") + "-" + ts[1].padStart(2, "0");
+      if (!rec.first || d < rec.first) rec.first = d;
+    }
+    const dp = hours.cols.dept >= 0 ? clean(r[hours.cols.dept]).split(/[\/|-]/).pop().trim().replace(/^(لجنة|لجنه|إدارة|ادارة|اداره)\s+/, "").replace(/\s+/g, " ") : "";
+    if (dp) (rec.depts || (rec.depts = {}))[dp] = (rec.depts[dp] || 0) + 1;
     if (!rec.name && hours.cols.name >= 0) rec.name = clean(r[hours.cols.name]);
   }
   cache = { at: Date.now(), map };
@@ -145,7 +160,18 @@ exports.handler = async event => {
     if (!rec) return json(404, { found: false });
     const first = rec.name.split(/[\s,،]+/)[0] || "";
     const h = Math.floor(rec.min / 60), m = rec.min % 60;
-    return json(200, { found: true, name: first, hours: h + ":" + String(m).padStart(2, "0") + ":00", tasks: rec.tasks });
+    const out = { found: true, name: first, hours: h + ":" + String(m).padStart(2, "0") + ":00", tasks: rec.tasks };
+    if (q.wrap) {
+      const all = Object.values(await load()).filter(r => r.tasks > 0);
+      const above = all.filter(r => r.min > rec.min).length;
+      out.minutes = rec.min;
+      out.top = rec.tasks ? Math.max(1, Math.ceil((above + 1) / all.length * 100)) : null;
+      out.months = Object.entries(rec.months || {}).sort().map(([k, v]) => ({ m: k, min: v }));
+      out.dept = Object.entries(rec.depts || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+      out.first = rec.first || "";
+      out.club = { volunteers: all.length, hours: Math.round(all.reduce((a, r) => a + r.min, 0) / 60) };
+    }
+    return json(200, out);
   } catch (e) {
     console.error(e);
     return json(502, { error: "sheet_error" });

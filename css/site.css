@@ -503,3 +503,96 @@ form .consent input{flex:none;width:18px;height:18px;margin-top:4px;accent-color
 .gpa-res small{display:block;font-size:.72rem;color:var(--mu)}
 .gpa-res b{display:block;font-family:var(--f-head);font-weight:600;font-size:1.7rem;line-height:1.2;color:var(--gold)}
 .gpa-res p{grid-column:1/-1;text-align:center;font-size:.8rem;color:var(--mu)}
+
+/* ─── وضع الاختبارات ─── */
+.exams{background:radial-gradient(70% 60% at 50% 0%,color-mix(in srgb,var(--c-exam) 7%,transparent),transparent 70%)}
+.exams .eyebrow{color:var(--c-exam)}
+.ex-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.ex-card{display:flex;flex-direction:column;padding:22px;border-radius:var(--r);border:1px solid var(--bd);background:var(--sf)}
+.ex-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:16px}
+.ex-h b{font-family:var(--f-head);font-weight:500;font-size:1.06rem}
+.ex-h small{font-size:.78rem;color:var(--mu)}
+.pomo-modes{align-self:center}
+.pomo-modes button{padding:6px 12px;font-size:.8rem}
+.pomo-ring{position:relative;width:190px;height:190px;margin:18px auto}
+.pomo-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.pomo-ring circle{fill:none;stroke-width:8}
+.pomo-ring .t{stroke:var(--bg3)}
+.pomo-ring .v{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .3s linear}
+.pomo-ring > div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.2}
+.pomo-ring b{font-family:var(--f-head);font-weight:500;font-size:2.6rem;font-variant-numeric:tabular-nums;direction:ltr}
+.pomo-ring small{font-size:.8rem;color:var(--mu)}
+.pomo-acts{display:flex;gap:8px;justify-content:center;margin-top:auto}
+.need-f{display:grid;gap:12px}
+.need-f label{display:grid;gap:6px;font-size:.84rem;font-weight:600;color:var(--mu)}
+.need-f input,.need-f select{width:100%;min-width:0;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--bd2);background:var(--bg);font-size:.96rem;color:var(--tx)}
+.need-f input:focus,.need-f select:focus{outline:none;border-color:var(--gold)}
+.io{display:grid;grid-template-columns:1fr auto 80px;gap:8px;align-items:center}
+.io em{font-style:normal;font-size:.84rem;color:var(--mu2)}
+.need-out{margin-top:auto;padding:16px;border-radius:16px;background:var(--bg3);text-align:center;transition:background .3s}
+.need-f + .need-out{margin-top:16px}
+.need-out b{display:block;font-family:var(--f-head);font-weight:600;font-size:1.8rem;line-height:1.3;color:var(--gold)}
+.need-out span{display:block;font-size:.84rem;color:var(--mu)}
+.need-out.ok b{color:var(--c-holiday)}
+.need-out.no b{color:var(--c-exam)}
+.checklist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.checklist label{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;font-size:.9rem;cursor:pointer;transition:background .2s}
+.checklist label:hover{background:color-mix(in srgb,var(--tx) 4%,transparent)}
+.checklist input{flex:none;width:20px;height:20px;accent-color:var(--gold)}
+.checklist input:checked + span{color:var(--mu2);text-decoration:line-through}
+.tip-day{margin-top:auto;padding-top:14px;border-top:1px dashed var(--bd2)}
+.checklist + .tip-day{margin-top:14px}
+.tip-day small{font-size:.76rem;font-weight:600;color:var(--gold)}
+.tip-day p{font-size:.9rem;color:var(--mu)}
+@media (max-width:960px){.ex-grid{grid-template-columns:minmax(0,1fr)}.ex-grid{max-width:520px;margin-inline:auto}}
+
+/* ─── وش لجنتك؟ ─── */
+.quiz-cta{display:flex;align-items:center;gap:14px;width:100%;margin-top:24px;padding:16px 18px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);background:color-mix(in srgb,var(--gold) 7%,var(--sf));text-align:start;transition:border-color .2s,transform .2s}
+.quiz-cta:hover{border-color:var(--gold);transform:translateY(-1px)}
+.qc-ico{flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--gold) 14%,transparent);font-size:1.4rem}
+.quiz-cta b{display:block;font-family:var(--f-head);font-weight:500;font-size:1.05rem}
+.quiz-cta small{display:block;font-size:.84rem;color:var(--mu)}
+.quiz-cta svg{width:20px;height:20px;flex:none;margin-inline-start:auto;color:var(--gold)}
+.bot-act2{display:block;width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--bd);background:transparent;font-size:.88rem;font-weight:500;text-align:start;transition:border-color .2s}
+.bot-act2:hover{border-color:var(--gold)}
+.quiz{width:min(520px,94vw);padding:0;border:0;background:transparent;color:var(--tx)}
+.quiz::backdrop{background:rgba(4,10,26,.78);backdrop-filter:blur(4px)}
+.qz-in{padding:22px clamp(18px,4vw,28px) 26px;border-radius:24px;border:1px solid var(--bd2);background:var(--sf);box-shadow:var(--shadow)}
+.qz-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.qz-bar{flex:1;height:5px;border-radius:5px;background:var(--bg3);overflow:hidden}
+.qz-bar i{display:block;height:100%;width:0;border-radius:5px;background:var(--gold);transition:width .35s var(--ease)}
+.qz-k{font-size:.8rem;font-weight:600;color:var(--gold)}
+.quiz h3{margin-top:4px;font-size:clamp(1.25rem,4.5vw,1.5rem);font-weight:500}
+.qz-opts{display:grid;gap:8px;margin-top:18px}
+.qz-opt{padding:14px 16px;border-radius:14px;border:1px solid var(--bd2);background:transparent;text-align:start;font-size:.98rem;transition:border-color .2s,background .2s}
+.qz-opt:hover,.qz-opt:focus-visible{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 7%,transparent)}
+.qz-back{margin-top:14px;padding:0;border:0;background:none;font-size:.82rem;color:var(--mu2)}
+.qz-back:hover{color:var(--gold)}
+.qz-res{text-align:center}
+.qz-res h3{font-size:clamp(1.6rem,6vw,2.1rem);font-weight:600;color:var(--gold)}
+.qz-dept{font-size:.86rem;color:var(--mu)}
+.qz-desc{margin-top:14px;font-size:1.02rem}
+.qz-lead{margin-top:12px;font-size:.9rem;color:var(--mu)}
+.qz-lead b{color:var(--tx)}
+.qz-alt{display:inline-block;margin-top:12px;padding:4px 14px;border-radius:999px;border:1px solid var(--bd2);font-size:.82rem;color:var(--mu)}
+.qz-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
+
+/* ─── محادثة سند ─── */
+.bot-chat{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;margin-bottom:8px}
+.bot-chat:empty{display:none}
+.bc{max-width:88%;padding:8px 12px;border-radius:14px;font-size:.86rem;line-height:1.7}
+.bc.me{align-self:flex-start;border-bottom-right-radius:4px;background:var(--gold);color:var(--on-gold)}
+.bc.sanad{align-self:flex-end;border-bottom-left-radius:4px;background:var(--bg3)}
+.bc-link{color:var(--gold);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.bot-ask{display:flex;gap:6px;margin-bottom:12px;padding:4px;border-radius:999px;border:1px solid var(--bd2);background:var(--bg)}
+.bot-ask:focus-within{border-color:var(--gold)}
+.bot-ask input{flex:1;min-width:0;padding:6px 12px;border:0;background:transparent;font-size:.88rem;outline:none}
+.bot-ask input::placeholder{color:var(--mu2)}
+.bot-ask button{flex:none;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--gold);color:var(--on-gold)}
+.bot-ask button svg{width:16px;height:16px}
+.sub-wrap{display:flex;flex-wrap:wrap;gap:8px}
+.cal2 > .cal-foot{margin-top:16px}
+@media (max-width:640px){.sub-wrap{width:100%}.sub-wrap .btn{flex:1}}
+.band-acts{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:640px){.band-acts{width:100%}.band-acts .btn{flex:1}}
+@media (max-width:640px){.pomo-ring{width:160px;height:160px;margin:14px auto}.pomo-ring b{font-size:2.2rem}.ex-card{padding:18px}}

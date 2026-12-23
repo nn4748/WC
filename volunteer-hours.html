@@ -7,9 +7,12 @@
 <meta name="description" content="اكتب رقمك الجامعي واعرف عدد ساعاتك التطوعية في نادي الإرشاد الأكاديمي.">
 <meta property="og:title" content="ساعاتي التطوعية · نادي الإرشاد الأكاديمي">
 <meta property="og:image" content="https://advisingclubimamu.netlify.app/assets/og.jpg">
-<meta name="theme-color" content="#020C25">
+<meta name="theme-color" content="#06102a">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الإرشاد">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
@@ -43,6 +46,7 @@
   .res .sub{color:var(--mu);font-size:.9rem;margin-top:4px}
   .badge{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:.88rem;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold)}
   .vh .note{text-align:center;margin-top:22px}
+  .wr-link{display:flex;width:max-content;margin:18px auto 0}
   .mini-foot{padding:18px 0 26px;text-align:center;font-size:.82rem;color:var(--mu2);border-top:1px solid var(--bd)}
   @media (max-width:640px){.vh{margin-top:-64px;padding-top:96px}}
 </style>
@@ -91,6 +95,7 @@
         <p class="unit" id="unit"></p>
         <p class="sub" id="sub"></p>
         <span class="badge" id="badge" hidden></span>
+        <a class="btn btn-gold wr-link" id="wrLink" href="wrapped.html" hidden>✨ شوف ملخّص فصلك كقصة</a>
       </div>
     </form>
 
@@ -165,6 +170,8 @@
     const badge = $("#badge");
     const lvl = f.h >= 40 ? "🏆 عطاء استثنائي" : f.h >= 20 ? "⭐ متطوع مميز" : f.h >= 10 ? "✨ بداية قوية" : "";
     badge.textContent = lvl; badge.hidden = !lvl;
+    try { sessionStorage.setItem("vh-id", id); } catch (e3) {}
+    $("#wrLink").hidden = !tasks;
     res.hidden = false;
     res.style.animation = "none"; void res.offsetWidth; res.style.animation = "";
     const ring = $("#ring");
@@ -175,5 +182,6 @@
   });
 })();
 </script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script>
 </body>
 </html>
