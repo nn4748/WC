@@ -507,7 +507,7 @@ form .consent input{flex:none;width:18px;height:18px;margin-top:4px;accent-color
 /* ─── وضع الاختبارات ─── */
 .exams{background:radial-gradient(70% 60% at 50% 0%,color-mix(in srgb,var(--c-exam) 7%,transparent),transparent 70%)}
 .exams .eyebrow{color:var(--c-exam)}
-.ex-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.ex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;max-width:860px;margin-inline:auto}
 .ex-card{display:flex;flex-direction:column;padding:22px;border-radius:var(--r);border:1px solid var(--bd);background:var(--sf)}
 .ex-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:16px}
 .ex-h b{font-family:var(--f-head);font-weight:500;font-size:1.06rem}
@@ -544,7 +544,7 @@ form .consent input{flex:none;width:18px;height:18px;margin-top:4px;accent-color
 .checklist + .tip-day{margin-top:14px}
 .tip-day small{font-size:.76rem;font-weight:600;color:var(--gold)}
 .tip-day p{font-size:.9rem;color:var(--mu)}
-@media (max-width:960px){.ex-grid{grid-template-columns:minmax(0,1fr)}.ex-grid{max-width:520px;margin-inline:auto}}
+@media (max-width:760px){.ex-grid{grid-template-columns:minmax(0,1fr);max-width:520px}}
 
 /* ─── وش لجنتك؟ ─── */
 .quiz-cta{display:flex;align-items:center;gap:14px;width:100%;margin-top:24px;padding:16px 18px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);background:color-mix(in srgb,var(--gold) 7%,var(--sf));text-align:start;transition:border-color .2s,transform .2s}
@@ -635,3 +635,8 @@ form .consent input{flex:none;width:18px;height:18px;margin-top:4px;accent-color
   .guide:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row}
   .guide:last-child:nth-child(odd) .g-cov{width:46%;flex:none;aspect-ratio:auto;border-bottom:0;border-inline-end:1px solid var(--bd)}
 }
+.gv-steps{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--bd);background:var(--sf)}
+.gv-steps::-webkit-scrollbar{display:none}
+.gv-chip{flex:none;padding:5px 12px;border-radius:999px;border:1px solid var(--bd2);background:transparent;font-size:.78rem;font-weight:500;color:var(--mu);white-space:nowrap}
+.gv-chip:hover{border-color:var(--gold);color:var(--gold)}
+.gv-body{position:relative}

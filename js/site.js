@@ -579,10 +579,30 @@
       if (/^(مرحبا|هلا|اهلا|السلام|سلام|هاي|hi|hello)/.test(n.trim())) return [["هلا والله 👋 اسألني عن مواعيد التقويم، الاعتذار والحذف والإضافة، المعدل، الساعات، أو لجان النادي."]];
       if (/شكرا|يعطيك العافيه|مشكور/.test(n)) return [["العفو، بالتوفيق 🤍"]];
       if (/مذاكر|بومودورو|مؤقت|كم احتاج/.test(n) && !$("#exams").hidden) return [["جهزنا لك عُدّة الاختبارات: مؤقت مذاكرة وحاسبة «كم أحتاج في النهائي» 📚 "], link("افتح العُدّة", "#exams")];
-      // الأدلة المصورة
+      // الأدلة المصورة: نعرف محتوى كل صفحة
+      let guideAns = null;
       if (S.guides) {
+        const open = (g, pg) => link(pg ? "افتح الصفحة " + pg + " من الدليل" : "افتح دليل " + g.t, "#guides", () => { setOpen(false); window.__openGuide(g.id, pg); });
         const gb = S.guides.map(g => ({ g, s: overlap(T, toks(g.t + " " + g.k)) })).sort((a, b) => b.s - a.s)[0];
-        if (gb && gb.s >= 1 && (/كيف|طريقه|خطوات|شرح|دليل|وين/.test(n) || gb.s >= 2)) return [["عندنا دليل مصور يشرحها خطوة بخطوة 📘 "], link("دليل " + gb.g.t, "#guides", () => { setOpen(false); window.__openGuide(gb.g.id); })];
+        // خطوة محددة: كلمات في السؤال تخص صفحة بعينها مو اسم الدليل العام
+        const cand = [];
+        S.guides.forEach(g => {
+          const generic = toks(g.t + " " + g.k);
+          const specT = T.filter(w => !overlap([w], generic));
+          (g.steps || []).forEach(st => {
+            const words = toks(st[1] + " " + st[2] + " " + (st[3] || ""));
+            const spec = overlap(specT, words), all = overlap(T, words);
+            if (spec) cand.push({ g, st, sc: spec * 2 + all + overlap(T, toks(st[1])) * 1.5 + (gb && gb.g === g ? gb.s : 0) * .5 });
+          });
+        });
+        cand.sort((a, b) => b.sc - a.sc);
+        const top = cand[0];
+        if (top && top.sc >= 3 && (!cand[1] || cand[1].sc < top.sc)) {
+          guideAns = [["📘 من دليل «" + top.g.t + "» — " + top.st[1] + ": " + top.st[2] + " "], open(top.g, top.st[0])];
+        } else if (gb && gb.s >= 1 && (/كيف|طريقه|خطوات|شرح|دليل|وين|ابي|ابغي/.test(n) || gb.s >= 2)) {
+          const g = gb.g, list = (g.steps || []).slice(0, 6).map((st, i) => (i + 1) + ") " + st[1]).join("  ");
+          guideAns = [["📘 عندنا دليل مصور لـ«" + g.t + "». الخطوات باختصار: " + list + " "], open(g)];
+        }
       }
       // مواعيد التقويم
       const when = /متي|موعد|كم باقي|تاريخ|يبدا|تبدا|ينزل|تنزل|اجازه|اختبار|مكافا/.test(n);
@@ -600,7 +620,8 @@
       (S.faq || []).forEach(([fq, fa]) => pool.push({ s: overlap(T, toks(fq)) * 2 + overlap(T, toks(fa)) * .5, a: fa, l: ["الأسئلة الشائعة", "#faq-sec"] }));
       (S.services || []).forEach(sv => pool.push({ s: overlap(T, toks(sv[0])) * 2 + overlap(T, toks(sv[3])) * .6, a: sv[0] + ": " + sv[3] + " الجهة: " + sv[2] + ". 💡 " + sv[4], l: ["دليل الخدمات", "#tools"] }));
       pool.sort((a, b) => b.s - a.s);
-      if (bestEv && when) return evAns();
+      if (bestEv && when && !(guideAns && /كيف|وين|اعرف/.test(n))) return evAns();
+      if (guideAns) return guideAns;
       if (pool[0] && pool[0].s >= 2) return [[pool[0].a + " "], link(pool[0].l[0], pool[0].l[1])];
       if (bestEv && bestS >= 1.5) return evAns();
       if (bestEv) return [[bestEv.t + ": " + dateAr.format(bestEv.s) + " (" + relDays(bestEv.s) + ") 📅"]];
@@ -716,35 +737,13 @@
     ["#nHave", "#nOf", "#nWant"].forEach(s2 => $(s2).addEventListener("input", need));
     need();
 
-    /* قائمة التجهيز ونصيحة اليوم */
-    const items = ["البطاقة الجامعية", "عرفت القاعة ووقت الاختبار", "أقلام وآلة حاسبة إذا يسمح فيها", "نمت 7 ساعات على الأقل", "فطرت وشربت موية"];
-    const cKey = "prep-" + today.toISOString().slice(0, 10);
-    let ck; try { ck = JSON.parse(localStorage.getItem(cKey)) || []; } catch (e) { ck = []; }
-    const cl = $("#checklist");
-    const cnt = () => { $("#prepCount").textContent = toAr(ck.length) + " / " + toAr(items.length); };
-    items.forEach((t, i) => {
-      const li = el("li"), lb = el("label"), cb = el("input"); cb.type = "checkbox"; cb.checked = ck.includes(i);
-      cb.addEventListener("change", () => { ck = cb.checked ? [...new Set([...ck, i])] : ck.filter(x => x !== i); try { localStorage.setItem(cKey, JSON.stringify(ck)); } catch (e) {} cnt(); });
-      lb.append(cb, el("span", "", t)); li.append(lb); cl.append(li);
-    });
-    cnt();
-    const tips = [
-      "ابدأ بالمادة الأصعب وأنت في قمة تركيزك، وخل الأسهل لآخر اليوم.",
-      "اشرح الدرس بصوت عالي كأنك تدرّسه لأحد، إذا قدرت تشرحه فأنت فاهمه.",
-      "حل اختبارات سابقة بوقت محدد، هي أقرب تدريب للاختبار الحقيقي.",
-      "جوالك بعيد عنك وقت جلسة التركيز، حتى لو مقلوب جنبك يشتتك.",
-      "النوم مو وقت ضايع، المخ يثبت اللي ذاكرته وأنت نايم.",
-      "لخّص كل فصل في ورقة وحدة، وراجعها قبل الاختبار بساعة.",
-      "في الاختبار ابدأ بالأسئلة اللي تعرفها، وارجع للصعبة بعدين.",
-      "اشرب موية كثير ولا تكثر قهوة ليلة الاختبار."
-    ];
-    $("#tipDay").textContent = tips[Math.floor(today / 864e5) % tips.length];
   }
 
   /* ———— دليلك: الأدلة المصورة ———— */
   const gList = $("#guideList"), gv = $("#gv");
-  window.__openGuide = id => openGuide(id);
-  const openGuide = (id, push) => {
+  window.__openGuide = (id, page) => openGuide(id, page);
+  const jump = n => { const b = $("#gvBody"), im = b.querySelector('img[data-n="' + n + '"]'); if (im) { im.loading = "eager"; b.scrollTop = im.offsetTop - 8; } };
+  const openGuide = (id, page, push) => {
     const g = (S.guides || []).find(x => x.id === id);
     if (!g || !gv) return;
     $("#gvT").textContent = g.t;
@@ -759,7 +758,12 @@
     }
     $("#gvPos").textContent = "1 / " + g.pages;
     gv.dataset.id = id;
+    // خطوات الدليل للتنقل السريع
+    const chips = $("#gvSteps"); chips.textContent = "";
+    (g.steps || []).forEach(st => { const c = el("button", "gv-chip", st[1]); c.type = "button"; c.addEventListener("click", () => jump(st[0])); chips.append(c); });
+    chips.hidden = !(g.steps || []).length;
     if (!gv.open) gv.showModal();
+    if (page) requestAnimationFrame(() => jump(page));
     if (push !== false) history.replaceState(null, "", "#guide-" + id);
   };
   if (gList && S.guides) {
@@ -791,7 +795,7 @@
       else { try { await navigator.clipboard.writeText(url); $("#gvTag").textContent = "✓ انسخ الرابط"; } catch (e) {} }
     });
     const m = location.hash.match(/^#guide-([\w-]+)/);
-    if (m) setTimeout(() => openGuide(m[1], false), 300);
+    if (m) setTimeout(() => openGuide(m[1], 0, false), 300);
   }
 
   /* ———— اختبار «وش لجنتك؟» ———— */
