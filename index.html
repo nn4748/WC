@@ -70,6 +70,7 @@
     <a href="#faq-sec">أسئلة شائعة</a>
     <a href="#gpa" data-open-gpa>حاسبة المعدل</a>
     <a href="card.html">بطاقة العضوية</a>
+    <a href="#absence">حاسبة الغياب</a>
   </nav>
   <a class="btn btn-gold" href="volunteer-hours.html">ساعاتي التطوعية</a>
 </div>
@@ -323,12 +324,35 @@
         <h2 id="h-tools">كل اللي تحتاجه في مكان واحد</h2>
       </div>
       <div class="seg seg-lg" role="tablist" aria-label="أدوات الطالب" data-rv>
-        <button type="button" role="tab" class="on" aria-selected="true" data-tool="services">دليل الخدمات</button>
+        <button type="button" role="tab" class="on" aria-selected="true" data-tool="absence">حاسبة الغياب</button>
+        <button type="button" role="tab" aria-selected="false" data-tool="services">دليل الخدمات</button>
         <button type="button" role="tab" aria-selected="false" data-tool="road">خارطة الفصل</button>
         <button type="button" role="tab" aria-selected="false" data-tool="train">تدرّب كمرشد</button>
       </div>
 
-      <div class="tool" id="services">
+      <div class="tool" id="absence">
+        <div class="abs">
+          <div class="abs-top">
+            <div>
+              <h3>كم باقي لك غياب؟</h3>
+              <p>أضف موادك مرة وحدة، وكل ما غبت اضغط <b>+ غياب</b>. الحد حسب لائحة الجامعة: <b>3 ساعات غياب لكل ساعة أسبوعية</b> في الفصل، وإذا زدت عليه تنحرم من دخول الاختبار.</p>
+            </div>
+            <button class="btn btn-gold btn-sm" id="absAdd" type="button">+ أضف مادة</button>
+          </div>
+          <div class="abs-list" id="absList" aria-live="polite"></div>
+          <div class="abs-help" id="absHelp" hidden></div>
+          <details class="abs-rule">
+            <summary>جدول الغياب المسموح (من اللائحة)</summary>
+            <table>
+              <thead><tr><th>ساعات المقرر في الأسبوع</th><th>الغياب المسموح بدون عذر في الفصل</th></tr></thead>
+              <tbody><tr><td>1</td><td>3 ساعات</td></tr><tr><td>2</td><td>6 ساعات</td></tr><tr><td>3</td><td>9 ساعات</td></tr><tr><td>4</td><td>12 ساعة</td></tr><tr><td>5</td><td>15 ساعة</td></tr></tbody>
+            </table>
+          </details>
+          <p class="note">🔒 بياناتك تنحفظ في جوالك بس، ما توصلنا. سجّل الغياب <b>بدون عذر</b>، والغياب اللي انقبل عذره ما ينحسب. تأكد من حالتك الرسمية من النظام الأكاديمي أو مع أستاذ المادة.</p>
+        </div>
+      </div>
+
+      <div class="tool" id="services" hidden>
         <div class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
           <input id="q" type="search" placeholder="وين أروح؟ اكتب: إنذار، حذف مقرر، تحويل..." aria-label="ابحث في الخدمات">
@@ -558,6 +582,7 @@
         <button class="bot-act" type="button" data-view="gpa">🧮 احسب معدلك</button>
         <a href="#calendar" data-bot>📅 مواعيد الفصل</a>
         <a href="volunteer-hours.html">⏱️ كم ساعاتي التطوعية؟</a>
+        <a href="#absence" data-bot>📋 كم باقي لي غياب؟</a>
         <a href="card.html">🪪 بطاقة عضويتي</a>
         <a href="wrapped.html">✨ ملخّص فصلي</a>
         <button class="bot-act2" type="button" data-quiz>🧩 وش لجنتك؟</button>

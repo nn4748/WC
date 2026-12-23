@@ -366,7 +366,98 @@
   });
   // روابط مباشرة لأداة معينة (من البوت مثلاً)
   const openTool = id => { const b = $(`[data-tool="${id}"]`); if (b) b.click(); };
-  if (["services", "road", "train"].includes(location.hash.slice(1))) { openTool(location.hash.slice(1)); }
+  const TOOLS = ["absence", "services", "road", "train"];
+  if (TOOLS.includes(location.hash.slice(1))) { openTool(location.hash.slice(1)); }
+  addEventListener("hashchange", () => { if (TOOLS.includes(location.hash.slice(1))) openTool(location.hash.slice(1)); });
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && TOOLS.includes(a.getAttribute("href").slice(1))) openTool(a.getAttribute("href").slice(1)); }, true);
+
+  /* ════════════ حاسبة الغياب والحرمان ════════════ */
+  (function () {
+    const list = $("#absList"); if (!list) return;
+    const help = $("#absHelp");
+    const KEY = "abs-v1";
+    let rows;
+    try { rows = JSON.parse(localStorage.getItem(KEY)); } catch (e) { rows = null; }
+    if (!Array.isArray(rows)) rows = [];
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {} };
+    const LENS = [[1, "ساعة"], [1.5, "ساعة ونص"], [2, "ساعتين"], [3, "3 ساعات"]];
+    const fmtH = h => { h = Math.round(h * 10) / 10; return h === 1 ? "ساعة" : h === 2 ? "ساعتين" : h === 1.5 ? "ساعة ونص" : (h <= 10 ? h + " ساعات" : h + " ساعة"); };
+    const fmtL = n => n === 1 ? "محاضرة وحدة" : n === 2 ? "محاضرتين" : n <= 10 ? n + " محاضرات" : n + " محاضرة";
+    function state(r) {
+      const allowed = 3 * r.h, used = r.a * r.len, left = allowed - used;
+      const lec = Math.floor(left / r.len + 1e-9);
+      let lvl = "ok";
+      if (left < 0) lvl = "out"; else if (lec <= 0) lvl = "edge"; else if (used / allowed >= 0.5) lvl = "warn";
+      return { allowed, used, left, lec, lvl, pct: Math.min(100, used / allowed * 100) };
+    }
+    function render() {
+      list.textContent = "";
+      if (!rows.length) {
+        const e = el("div", "abs-empty");
+        e.innerHTML = "<b>ما أضفت مواد للحين</b><span>اضغط «+ أضف مادة» وحط اسمها وكم ساعة في الأسبوع.</span>";
+        list.append(e);
+      }
+      let worst = null;
+      rows.forEach((r, i) => {
+        const s = state(r);
+        if (!worst || ["ok", "warn", "edge", "out"].indexOf(s.lvl) > ["ok", "warn", "edge", "out"].indexOf(worst.lvl)) worst = { ...s, r };
+        const c = el("div", "abs-c " + s.lvl);
+        const top = el("div", "abs-ct");
+        const name = el("input", "abs-n"); name.value = r.n; name.placeholder = "اسم المادة"; name.setAttribute("aria-label", "اسم المادة");
+        name.addEventListener("input", () => { r.n = name.value; save(); });
+        const del = el("button", "abs-x", "×"); del.type = "button"; del.setAttribute("aria-label", "احذف المادة");
+        del.addEventListener("click", () => { if (r.a && !confirm("تحذف " + (r.n || "المادة") + "؟")) return; rows.splice(i, 1); save(); render(); });
+        top.append(name, del);
+        const cfg = el("div", "abs-cfg");
+        const h = el("select"); h.setAttribute("aria-label", "ساعات المادة في الأسبوع");
+        [1, 2, 3, 4, 5].forEach(v => { const o = el("option", "", v + (v === 1 ? " ساعة" : v === 2 ? " ساعتين" : " ساعات") + " بالأسبوع"); o.value = v; if (r.h === v) o.selected = true; h.append(o); });
+        if (r.h === 2) h.options[1].textContent = "ساعتين بالأسبوع";
+        h.addEventListener("change", () => { r.h = +h.value; save(); render(); });
+        const l = el("select"); l.setAttribute("aria-label", "طول المحاضرة");
+        LENS.forEach(([v, t]) => { const o = el("option", "", "المحاضرة " + t); o.value = v; if (r.len === v) o.selected = true; l.append(o); });
+        l.addEventListener("change", () => { r.len = +l.value; save(); render(); });
+        cfg.append(h, l);
+        const mid = el("div", "abs-m");
+        const big = el("div", "abs-big");
+        if (s.lvl === "out") big.innerHTML = "<b>محروم</b><span>تجاوزت الحد بـ " + fmtH(-s.left) + "</span>";
+        else if (s.lvl === "edge") big.innerHTML = "<b>0</b><span>وصلت الحد، أي غياب زيادة = حرمان</span>";
+        else big.innerHTML = "<b>" + s.lec + "</b><span>باقي لك " + fmtL(s.lec) + " (" + fmtH(s.left) + ")</span>";
+        const ctr = el("div", "abs-ctr");
+        const minus = el("button", "abs-b", "−"); minus.type = "button"; minus.setAttribute("aria-label", "شيل غياب"); minus.disabled = !r.a;
+        const cnt = el("span", "abs-cnt"); cnt.innerHTML = "<b>" + r.a + "</b><small>غياب</small>";
+        const plus = el("button", "abs-b plus", "+ غياب"); plus.type = "button"; plus.setAttribute("aria-label", "أضف غياب");
+        minus.addEventListener("click", () => { if (r.a > 0) { r.a--; save(); render(); } });
+        plus.addEventListener("click", () => {
+          const before = state(r).lvl; r.a++; save(); render();
+          const after = state(r).lvl;
+          if (after !== before && (after === "edge" || after === "out") && navigator.vibrate) navigator.vibrate(120);
+        });
+        ctr.append(minus, cnt, plus);
+        mid.append(big, ctr);
+        const bar = el("div", "abs-bar"); const fill = el("i"); fill.style.width = s.pct + "%"; bar.append(fill);
+        const foot = el("div", "abs-f"); foot.textContent = "غبت " + fmtH(s.used) + " من " + fmtH(s.allowed) + " مسموحة";
+        c.append(top, cfg, mid, bar, foot);
+        list.append(c);
+      });
+      // وش أسوي؟ يظهر إذا فيه مادة قربت أو تجاوزت
+      if (worst && worst.lvl !== "ok") {
+        const n = worst.r.n || "إحدى موادك";
+        const head = worst.lvl === "out" ? "⛔ تجاوزت حد الغياب في «" + n + "»" : worst.lvl === "edge" ? "🔴 وصلت حد الغياب في «" + n + "»" : "🟡 انتبه، استهلكت نص غيابك أو أكثر في «" + n + "»";
+        help.innerHTML = "<b>" + head + "</b><ul>" +
+          (worst.lvl === "out"
+            ? "<li>الطالب اللي يتجاوز الحد ينحرم من دخول الاختبار النهائي، ويُرصد له في المادة تقدير «محروم» ويُعامل كرسوب.</li><li>إذا عندك أعذار لغياب سابق ما قدّمتها، كلّم أستاذ المادة ووكالة الكلية <b>الحين</b> قبل رفع الحرمان.</li><li>اقعد مع مرشدك الأكاديمي يشوف خياراتك.</li>"
+            : "<li><b>لا تغيب بدون عذر</b> في هالمادة بعد الحين" + (worst.lvl === "edge" ? "، أي غياب زيادة يحرمك." : ".") + "</li><li>إذا غبت لظرف (مرض، وفاة قريب، موعد رسمي…) خذ مستند رسمي (تقرير طبي معتمد مثلاً) وقدّمه <b>بأسرع وقت</b> لأستاذ المادة أو للكلية حسب نظامها، ولا تنتظر لآخر الفصل.</li><li>تأكد إن عدد غيابك عندك يطابق المرصود في النظام، وإذا فيه فرق راجع أستاذ المادة.</li><li>محتار؟ مرشدك الأكاديمي أو نادي الإرشاد يساعدونك.</li>") +
+          "</ul>";
+        help.className = "abs-help " + worst.lvl; help.hidden = false;
+      } else help.hidden = true;
+    }
+    $("#absAdd").addEventListener("click", () => {
+      rows.push({ n: "", h: 3, len: 1, a: 0 }); save(); render();
+      const ins = list.querySelectorAll(".abs-n"); if (ins.length) ins[ins.length - 1].focus();
+    });
+    render();
+    window.__absSummary = () => rows.map(r => ({ n: r.n, ...state(r) }));
+  })();
 
   /* ———— رابط الاشتراك في التقويم على نفس دومين الموقع ———— */
   if (!/localhost|127\.0\.0\.1/.test(location.hostname)) {
@@ -627,6 +718,13 @@
 
     function answer(q) {
       const n = norm(q), T = toks(q);
+      if (/غياب|غيابي|حرمان|محروم|انحرم|غبت/.test(n)) {
+        const sm = (window.__absSummary && window.__absSummary()) || [];
+        const go = link("افتح حاسبة الغياب", "#absence", () => { setOpen(false); location.hash = "absence"; const a = document.getElementById("absence"); if (a) a.scrollIntoView({ block: "start" }); });
+        if (!sm.length) return [["الحد المسموح: 3 ساعات غياب بدون عذر لكل ساعة أسبوعية (مادة 3 ساعات = 9 ساعات غياب في الفصل). إذا زدت عليها تنحرم من الاختبار. سجّل موادك في حاسبة الغياب وأحسب لك الباقي 📋 "], go];
+        const t = sm.map(x => "• " + (x.n || "مادة") + ": " + (x.lvl === "out" ? "تجاوزت الحد ⛔" : x.lec <= 0 ? "وصلت الحد 🔴" : "باقي " + x.lec + (x.lvl === "warn" ? " 🟡" : " 🟢"))).join("\n");
+        return [["غيابك حسب اللي سجّلته:\n" + t + "\n"], go];
+      }
       if (/معدل|gpa/.test(n) && /مستهدف|ابي اوصل|ابغى اوصل|احتاج|كم لازم|ارفع|رفع/.test(n)) return [["أحسبها لك 🎯 اكتب معدلك وساعاتك والمعدل اللي تبيه، وأقولك وش تحتاج هذا الفصل."], link("احسب المعدل المستهدف", "#gpa", () => { showView("gpa"); const b = document.querySelector('[data-gtab="goal"]'); if (b) b.click(); })];
       if (/معدل|gpa|تراكمي|فصلي/.test(n) && !/رفع|ارفع|نصيح/.test(n)) return [["أكيد! افتح لك حاسبة المعدل 🧮 "], link("افتح الحاسبة", "#gpa", () => showView("gpa"))];
       if (/ساعات|ساعاتي|تطوع/.test(n)) return [["تقدر تشوف مجموع ساعاتك برقمك الجامعي، وملخّص فصلك كامل كقصة ✨ "], link("ساعاتي", "volunteer-hours.html"), " · ", link("ملخّص فصلي", "wrapped.html")];
