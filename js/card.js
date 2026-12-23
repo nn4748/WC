@@ -121,5 +121,12 @@
     try { localStorage.removeItem(KEY); } catch (e) {}
     gate(r.status === 0 ? "تعذّر الاتصال، جرّب بعد شوي." : "");
   }
+  const tb = $("[data-theme-btn]");
+  if (tb) tb.addEventListener("click", () => {
+    const r = document.documentElement;
+    const dark = r.dataset.theme === "dark" || (r.dataset.theme !== "light" && !matchMedia("(prefers-color-scheme: light)").matches);
+    r.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", r.dataset.theme); } catch (e) {}
+  });
   init();
 })();

@@ -1,7 +1,7 @@
 /* يخلي الموقع يفتح حتى بدون نت: الصفحات من الشبكة أولاً، والملفات الثابتة من الذاكرة */
-const V = "irshad-v7";
+const V = "irshad-v8";
 const CORE = ["/", "/index.html", "/volunteer-hours.html", "/wrapped.html", "/css/site.css", "/js/data.js", "/js/site.js", "/js/wrapped.js", "/card.html", "/js/card.js", "/js/qrcode.js",
-  "/assets/logo-w.webp", "/assets/logo-n.webp", "/assets/logo-full.webp", "/assets/sanad-bot.webp", "/assets/icon-192.png", "/assets/favicon.png"];
+  "/assets/logo-w.webp", "/assets/logo-n.webp", "/assets/logo-full.webp", "/assets/logo-full-n.webp", "/assets/sanad-bot.webp", "/assets/icon-192.png", "/assets/favicon.png"];
 
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
