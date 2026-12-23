@@ -498,11 +498,66 @@
       botBtn.setAttribute("aria-expanded", open);
       if (open) { botTip.hidden = true; botEl.classList.add("seen"); }
     };
+
+    /* ———— حاسبة المعدل (نظام 5) ———— */
+    const GRADES = [["A+", 5], ["A", 4.75], ["B+", 4.5], ["B", 4], ["C+", 3.5], ["C", 3], ["D+", 2.5], ["D", 2], ["F", 1]];
+    const home = $("#botHome"), gpaV = $("#botGpa"), rowsBox = $("#gpaRows");
+    const KEY = "gpa-v1";
+    let st;
+    try { st = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { st = null; }
+    if (!st || !Array.isArray(st.rows)) st = { prev: "", prevH: "", rows: [{ n: "", h: 3, g: "" }, { n: "", h: 3, g: "" }, { n: "", h: 3, g: "" }] };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+    const num = v => parseFloat(String(v).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace("٫", "."));
+    const label = g => g >= 4.5 ? "ممتاز 🌟" : g >= 3.75 ? "جيد جداً 👏" : g >= 2.75 ? "جيد 👍" : g >= 2 ? "مقبول" : "تحت الحد الأدنى، تواصل مع مرشدك 🤝";
+
+    function calc() {
+      let pts = 0, hrs = 0;
+      st.rows.forEach(r => { const g = GRADES.find(x => x[0] === r.g); if (g && r.h > 0) { pts += g[1] * r.h; hrs += +r.h; } });
+      const term = hrs ? pts / hrs : null;
+      const pg = num(st.prev), ph = num(st.prevH);
+      let cum = null;
+      if (term != null && pg > 0 && pg <= 5 && ph > 0) cum = (pg * ph + pts) / (ph + hrs);
+      else if (term != null) cum = term;
+      $("#gpaTerm").textContent = term == null ? "—" : term.toFixed(2);
+      $("#gpaCum").textContent = cum == null ? "—" : cum.toFixed(2);
+      $("#gpaLabel").textContent = cum == null ? "اختر تقدير مادة وحدة على الأقل." : "التقدير: " + label(cum) + " · " + (hrs === 1 ? "ساعة وحدة" : hrs === 2 ? "ساعتين" : hrs <= 10 ? hrs + " ساعات" : hrs + " ساعة") + " هذا الفصل";
+      save();
+    }
+    function renderRows() {
+      rowsBox.textContent = "";
+      st.rows.forEach((r, i) => {
+        const row = el("div", "gpa-row");
+        const n = el("input"); n.value = r.n; n.placeholder = "مادة " + (i + 1); n.setAttribute("aria-label", "اسم المادة " + (i + 1));
+        n.addEventListener("input", () => { r.n = n.value; save(); });
+        const h = el("select"); h.setAttribute("aria-label", "عدد الساعات");
+        [1, 2, 3, 4, 5, 6].forEach(v => { const o = el("option", "", v); o.value = v; if (+r.h === v) o.selected = true; h.append(o); });
+        h.addEventListener("change", () => { r.h = +h.value; calc(); });
+        const g = el("select"); g.dir = "ltr"; g.setAttribute("aria-label", "التقدير");
+        const o0 = el("option", "", "—"); o0.value = ""; g.append(o0);
+        GRADES.forEach(([k]) => { const o = el("option", "", k); o.value = k; if (r.g === k) o.selected = true; g.append(o); });
+        g.addEventListener("change", () => { r.g = g.value; calc(); });
+        const x = el("button", "gpa-x", "×"); x.type = "button"; x.setAttribute("aria-label", "احذف المادة");
+        x.addEventListener("click", () => { st.rows.splice(i, 1); if (!st.rows.length) st.rows.push({ n: "", h: 3, g: "" }); renderRows(); calc(); });
+        row.append(n, h, g, x);
+        rowsBox.append(row);
+      });
+    }
+    $("#gpaPrev").value = st.prev; $("#gpaPrevH").value = st.prevH;
+    $("#gpaPrev").addEventListener("input", e => { st.prev = e.target.value; calc(); });
+    $("#gpaPrevH").addEventListener("input", e => { st.prevH = e.target.value; calc(); });
+    $("#gpaAdd").addEventListener("click", () => { st.rows.push({ n: "", h: 3, g: "" }); renderRows(); calc(); rowsBox.lastElementChild.querySelector("input").focus(); });
+    $("#gpaClear").addEventListener("click", () => { st = { prev: "", prevH: "", rows: [{ n: "", h: 3, g: "" }, { n: "", h: 3, g: "" }, { n: "", h: 3, g: "" }] }; $("#gpaPrev").value = ""; $("#gpaPrevH").value = ""; renderRows(); calc(); });
+    renderRows(); calc();
+
+    const showView = v => { home.hidden = v === "gpa"; gpaV.hidden = v !== "gpa"; botPanel.classList.toggle("wide", v === "gpa"); };
+    $$("[data-view]", botPanel).forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+    $("#gpaBack").addEventListener("click", () => showView("home"));
+    $$("[data-open-gpa]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); if (typeof setSheet === "function") setSheet(false); setOpen(true); showView("gpa"); }));
     botBtn.addEventListener("click", () => setOpen(botPanel.hidden));
     $("#botX").addEventListener("click", () => setOpen(false));
     $$("[data-bot]", botPanel).forEach(a => a.addEventListener("click", () => setOpen(false)));
     addEventListener("keydown", e => { if (e.key === "Escape") setOpen(false); });
-    document.addEventListener("click", e => { if (!botEl.contains(e.target)) setOpen(false); });
+    document.addEventListener("click", e => { if (!e.target.isConnected || botEl.contains(e.target) || e.target.closest("[data-open-gpa]")) return; setOpen(false); });
 
   }
 

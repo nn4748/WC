@@ -473,3 +473,33 @@ form .consent input{flex:none;width:18px;height:18px;margin-top:4px;accent-color
 .btn{background:transparent}
 .btn-gold{background:var(--gold)}
 @media (max-width:860px){.leaders .leader:last-child{grid-column:1/-1}}
+
+/* ─── حاسبة المعدل ─── */
+.bot-panel{max-height:calc(100svh - 110px);overflow-y:auto;overscroll-behavior:contain}
+.bot-panel.wide{width:min(380px,calc(100vw - 28px))}
+.bot-act{display:block;width:100%;padding:9px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 8%,transparent);font-size:.88rem;font-weight:600;text-align:start;transition:border-color .2s}
+.bot-act:hover{border-color:var(--gold)}
+.gpa{padding-top:12px}
+.gpa-back{padding:0;border:0;background:none;font-size:.82rem;font-weight:600;color:var(--mu)}
+.gpa-back:hover{color:var(--gold)}
+.gpa h3{margin-top:6px;font-size:1.1rem;font-weight:500}
+.gpa-sub{font-size:.8rem;color:var(--mu)}
+.gpa-prev{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.gpa-prev label{display:grid;gap:4px;font-size:.74rem;font-weight:600;color:var(--mu)}
+.gpa input,.gpa select{width:100%;min-width:0;height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--bd2);background:var(--bg);font-size:.86rem}
+.gpa input:focus,.gpa select:focus{outline:none;border-color:var(--gold)}
+.gpa input::placeholder{color:var(--mu2);font-size:.78rem}
+.gpa-head,.gpa-row{display:grid;grid-template-columns:minmax(0,1fr) 58px 66px 28px;gap:6px;align-items:center}
+.gpa-head{margin-bottom:6px;font-size:.7rem;font-weight:600;color:var(--mu2)}
+.gpa-rows{display:grid;gap:6px}
+.gpa select{padding:0 6px;text-align:center}
+.gpa-x{width:28px;height:28px;border-radius:50%;border:1px solid var(--bd);background:transparent;color:var(--mu);line-height:1}
+.gpa-x:hover{color:var(--c-exam);border-color:var(--c-exam)}
+.gpa-tools{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.gpa-clear{border:0;background:none;font-size:.78rem;color:var(--mu2)}
+.gpa-clear:hover{color:var(--c-exam)}
+.gpa-res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding:12px;border-radius:14px;background:var(--bg3)}
+.gpa-res div{text-align:center}
+.gpa-res small{display:block;font-size:.72rem;color:var(--mu)}
+.gpa-res b{display:block;font-family:var(--f-head);font-weight:600;font-size:1.7rem;line-height:1.2;color:var(--gold)}
+.gpa-res p{grid-column:1/-1;text-align:center;font-size:.8rem;color:var(--mu)}

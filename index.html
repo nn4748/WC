@@ -34,6 +34,7 @@
       <a href="#events">الفعاليات</a>
       <a href="#about">عن النادي</a>
       <a href="#tools">أدوات الطالب</a>
+      <a href="#gpa" data-open-gpa>حاسبة المعدل</a>
       <a href="#team">الفريق</a>
       <a href="#join">انضم</a>
     </nav>
@@ -63,6 +64,7 @@
     <a href="#team">فريق النادي</a>
     <a href="#join">انضم إلينا</a>
     <a href="#faq-sec">أسئلة شائعة</a>
+    <a href="#gpa" data-open-gpa>حاسبة المعدل</a>
   </nav>
   <a class="btn btn-gold" href="volunteer-hours.html">ساعاتي التطوعية</a>
 </div>
@@ -430,14 +432,37 @@
       <div><b>سند</b><small>مساعدك في النادي</small></div>
       <button class="bot-x" id="botX" type="button" aria-label="إغلاق">×</button>
     </div>
-    <p class="bot-msg" id="botMsg">هلا! أنا سند 👋 وش تبي تسوي؟</p>
-    <div class="bot-acts">
-      <a href="#calendar" data-bot>📅 مواعيد الفصل</a>
-      <a href="volunteer-hours.html">⏱️ كم ساعاتي التطوعية؟</a>
-      <a href="#tools" data-bot>🧭 وين أروح؟ دليل الخدمات</a>
-      <a href="#events" data-bot>📸 فعاليات النادي</a>
-      <a href="#faq-sec" data-bot>❓ أسئلة شائعة</a>
-      <a href="#join" data-bot>✨ أبغى أنضم للنادي</a>
+    <div id="botHome">
+      <p class="bot-msg" id="botMsg">هلا! أنا سند 👋 وش تبي تسوي؟</p>
+      <div class="bot-acts">
+        <button class="bot-act" type="button" data-view="gpa">🧮 احسب معدلك</button>
+        <a href="#calendar" data-bot>📅 مواعيد الفصل</a>
+        <a href="volunteer-hours.html">⏱️ كم ساعاتي التطوعية؟</a>
+        <a href="#tools" data-bot>🧭 وين أروح؟ دليل الخدمات</a>
+        <a href="#events" data-bot>📸 فعاليات النادي</a>
+        <a href="#faq-sec" data-bot>❓ أسئلة شائعة</a>
+        <a href="#join" data-bot>✨ أبغى أنضم للنادي</a>
+      </div>
+    </div>
+    <div id="botGpa" class="gpa" hidden>
+      <button class="gpa-back" id="gpaBack" type="button">→ رجوع</button>
+      <h3>حاسبة المعدل</h3>
+      <p class="gpa-sub">على نظام الجامعة من 5. أضف موادك ويطلع لك المعدل مباشرة.</p>
+      <div class="gpa-prev">
+        <label>معدلك التراكمي الحالي<input id="gpaPrev" inputmode="decimal" placeholder="اختياري، مثال: 4.20"></label>
+        <label>ساعاتك المجتازة<input id="gpaPrevH" inputmode="numeric" placeholder="اختياري، مثال: 60"></label>
+      </div>
+      <div class="gpa-head"><span>المادة</span><span>الساعات</span><span>التقدير</span><span></span></div>
+      <div class="gpa-rows" id="gpaRows"></div>
+      <div class="gpa-tools">
+        <button class="btn btn-line btn-sm" id="gpaAdd" type="button">+ أضف مادة</button>
+        <button class="gpa-clear" id="gpaClear" type="button">مسح الكل</button>
+      </div>
+      <div class="gpa-res" aria-live="polite">
+        <div><small>المعدل الفصلي</small><b id="gpaTerm">—</b></div>
+        <div><small>المعدل التراكمي</small><b id="gpaCum">—</b></div>
+        <p id="gpaLabel"></p>
+      </div>
     </div>
   </div>
   <button class="bot-btn" id="botBtn" type="button" aria-label="افتح سند، مساعد النادي" aria-expanded="false" aria-controls="botPanel">
