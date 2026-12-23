@@ -77,7 +77,7 @@
 <main id="main">
 
   <!-- ═══ البطل ═══ -->
-  <section class="hero" id="top" aria-labelledby="h-hero">
+  <section class="hero" id="top" data-tab="home" aria-labelledby="h-hero">
     <div class="aurora" aria-hidden="true"></div>
     <div class="pattern" aria-hidden="true"></div>
     <div class="wrap hero-in">
@@ -120,7 +120,7 @@
   </section>
 
   <!-- ═══ الأرقام ═══ -->
-  <div class="stats">
+  <div class="stats" data-tab="home">
     <div class="wrap">
       <div class="stats-in" data-rv>
         <div class="stat" id="stHours" hidden><b data-count="0" id="stHoursN">0</b><span>ساعة تطوعية قدّمها أعضاؤنا</span></div>
@@ -132,7 +132,7 @@
   </div>
 
   <!-- ═══ وضع الاختبارات (يظهر تلقائياً) ═══ -->
-  <section class="sec exams" id="exams" aria-labelledby="h-exams" hidden>
+  <section class="sec exams" id="exams" data-tab="home" aria-labelledby="h-exams" hidden>
     <div class="wrap">
       <div class="head center">
         <p class="eyebrow">وضع الاختبارات</p>
@@ -179,7 +179,7 @@
   </section>
 
   <!-- ═══ التقويم ═══ -->
-  <section class="sec" id="calendar" aria-labelledby="h-cal">
+  <section class="sec" id="calendar" data-tab="cal" aria-labelledby="h-cal">
     <div class="wrap">
       <div class="head center" data-rv>
         <p class="eyebrow">الفصل الدراسي الأول 1448هـ</p>
@@ -244,7 +244,7 @@
   </section>
 
   <!-- ═══ الفعاليات ═══ -->
-  <section class="sec tint" id="events" aria-labelledby="h-events">
+  <section class="sec tint" id="events" data-tab="events" aria-labelledby="h-events">
     <div class="wrap">
       <div class="head" data-rv>
         <p class="eyebrow">من أثرنا</p>
@@ -283,7 +283,7 @@
   </dialog>
 
   <!-- ═══ عن النادي ═══ -->
-  <section class="sec" id="about" aria-labelledby="h-about">
+  <section class="sec" id="about" data-tab="club" aria-labelledby="h-about">
     <div class="wrap about2">
       <div data-rv>
         <p class="eyebrow">من نحن</p>
@@ -312,7 +312,7 @@
   </section>
 
   <!-- ═══ أدوات الطالب ═══ -->
-  <section class="sec tint" id="tools" aria-labelledby="h-tools">
+  <section class="sec tint" id="tools" data-tab="guide" aria-labelledby="h-tools">
     <div class="wrap">
       <div class="head center" data-rv>
         <p class="eyebrow">أدوات الطالب</p>
@@ -365,7 +365,7 @@
   </section>
 
   <!-- ═══ دليلك ═══ -->
-  <section class="sec" id="guides" aria-labelledby="h-guides">
+  <section class="sec" id="guides" data-tab="guide" aria-labelledby="h-guides">
     <div class="wrap">
       <div class="head center">
         <p class="eyebrow">دليلك</p>
@@ -392,7 +392,7 @@
   </dialog>
 
   <!-- ═══ الفريق ═══ -->
-  <section class="sec" id="team" aria-labelledby="h-team">
+  <section class="sec" id="team" data-tab="club" aria-labelledby="h-team">
     <div class="wrap">
       <div class="head center" data-rv>
         <p class="eyebrow">الهيكل الإداري</p>
@@ -430,7 +430,7 @@
   </section>
 
   <!-- ═══ الانضمام ═══ -->
-  <section class="sec tint" id="join" aria-labelledby="h-join">
+  <section class="sec tint" id="join" data-tab="club" aria-labelledby="h-join">
     <div class="wrap join">
       <div data-rv>
         <div class="head" style="margin-bottom:0">
@@ -476,7 +476,7 @@
   </section>
 
   <!-- ═══ الأسئلة ═══ -->
-  <section class="sec" id="faq-sec" aria-labelledby="h-faq">
+  <section class="sec" id="faq-sec" data-tab="home" aria-labelledby="h-faq">
     <div class="wrap">
       <div class="head center" data-rv>
         <p class="eyebrow">الأسئلة الشائعة</p>
@@ -527,6 +527,14 @@
 </dialog>
 
 <div class="cheer" id="cheer" role="status" hidden></div>
+
+<nav class="tabbar" id="tabbar" aria-label="أقسام الموقع">
+  <a href="#top" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></a>
+  <a href="#calendar" data-go="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg><span>التقويم</span></a>
+  <a href="#events" data-go="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>الفعاليات</span></a>
+  <a href="#guides" data-go="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H11v17H5.5A1.5 1.5 0 0 1 4 18.5zM20 4.5A1.5 1.5 0 0 0 18.5 3H13v17h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span>دليلك</span></a>
+  <a href="#team" data-go="club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.6.2 4.5 2.1 4.5 4.9"/></svg><span>النادي</span></a>
+</nav>
 <div class="bot" id="bot">
   <div class="bot-tip" id="botTip" role="status" hidden></div>
   <div class="bot-panel" id="botPanel" role="dialog" aria-label="سند، مساعد النادي" hidden>

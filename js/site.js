@@ -904,3 +904,60 @@
   $("#yr").textContent = new Date().getFullYear();
   watch();
 })();
+
+/* ════════════ تبويبات الجوال (زي التطبيقات) ════════════ */
+(function () {
+  const bar = document.getElementById("tabbar");
+  if (!bar) return;
+  const mq = matchMedia("(max-width:860px)");
+  const secs = [...document.querySelectorAll("[data-tab]")];
+  const tabs = [...bar.querySelectorAll("a[data-go]")];
+  let cur = "home";
+  const tabOf = el => { const s = el && el.closest && el.closest("[data-tab]"); return s ? s.dataset.tab : null; };
+  function show(t, keepScroll) {
+    cur = t;
+    secs.forEach(s => s.classList.toggle("tab-on", s.dataset.tab === t));
+    tabs.forEach(a => { const on = a.dataset.go === t; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+    if (!keepScroll) scrollTo(0, 0);
+    // العناصر اللي تنتظر الظهور (الحركة عند التمرير والعدادات) تنحسب من جديد
+    dispatchEvent(new Event("scroll"));
+  }
+  function apply() {
+    document.body.classList.toggle("tabbed", mq.matches);
+    if (mq.matches) show(cur, true);
+  }
+  // أي انتقال لعنصر في تبويب ثاني يفتح تبويبه أول
+  const orig = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function (o) {
+    const t = mq.matches && tabOf(this);
+    if (t && t !== cur) show(t, true);
+    return orig.call(this, o);
+  };
+  tabs.forEach(a => a.addEventListener("click", e => {
+    if (!mq.matches) return;
+    e.preventDefault();
+    if (a.dataset.go === cur) { scrollTo({ top: 0, behavior: "smooth" }); return; }
+    show(a.dataset.go);
+    history.replaceState(null, "", a.dataset.go === "home" ? location.pathname + location.search : a.getAttribute("href"));
+  }));
+  // روابط داخلية (#events, #join …) من أي مكان في الصفحة أو القائمة
+  document.addEventListener("click", e => {
+    if (!mq.matches) return;
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || a.closest("#tabbar") || a.hasAttribute("data-open-gpa")) return;
+    const id = a.getAttribute("href").slice(1);
+    const el = id && document.getElementById(id);
+    const t = tabOf(el);
+    if (!t) return;
+    e.preventDefault();
+    show(t, true);
+    history.replaceState(null, "", "#" + id);
+    if (id === "top") scrollTo(0, 0); else requestAnimationFrame(() => orig.call(el, { block: "start" }));
+  });
+  const fromHash = () => { const id = location.hash.slice(1); const el = id && document.getElementById(id); const t = tabOf(el); if (t) { cur = t; } };
+  fromHash();
+  addEventListener("hashchange", () => { if (!mq.matches) return; const el = document.getElementById(location.hash.slice(1)); const t = tabOf(el); if (t) { show(t, true); orig.call(el, { block: "start" }); } });
+  mq.addEventListener("change", apply);
+  apply();
+  if (mq.matches && location.hash.length > 1) { const el = document.getElementById(location.hash.slice(1)); if (el && tabOf(el) && tabOf(el) !== "home") requestAnimationFrame(() => orig.call(el, { block: "start" })); }
+})();
