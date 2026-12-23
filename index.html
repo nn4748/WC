@@ -78,33 +78,20 @@
     <div class="aurora" aria-hidden="true"></div>
     <div class="pattern" aria-hidden="true"></div>
     <div class="wrap hero-in">
-      <div>
-        <p class="kicker"><i></i>نادي طلابي · جامعة الإمام محمد بن سعود الإسلامية</p>
-        <h1 id="h-hero">نرشدك..<br><em>لتحقق طموحك</em></h1>
-        <p class="lead">نساعدك تفهم نظامك الأكاديمي، وتخطط مسارك، وتتجاوز التحديات بوعي. ونفتح باب التدريب لكل من يبغى يكون مرشداً لزملائه.</p>
-        <div class="cta">
-          <a class="btn btn-gold" href="#join">انضم للنادي
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
-          <a class="btn btn-line" href="#calendar">التقويم الأكاديمي</a>
-        </div>
-        <button class="next" id="nextCard" type="button" hidden onclick="document.getElementById('calendar').scrollIntoView({behavior:'smooth'})">
-          <span class="next-n"><span><b id="nextNum"></b><small id="nextUnit"></small></span></span>
-          <span class="next-t"><small>القادم في التقويم</small><b id="nextTitle"></b><span id="nextDate"></span></span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </button>
+      <p class="kicker"><i></i>نادي طلابي · جامعة الإمام محمد بن سعود الإسلامية</p>
+      <h1 id="h-hero">نرشدك.. <em>لتحقق طموحك</em></h1>
+      <p class="lead">نساعدك تفهم نظامك الأكاديمي، وتخطط مسارك، وتتجاوز التحديات بوعي.</p>
+      <div class="cta">
+        <a class="btn btn-gold" href="#join">انضم للنادي
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+        <a class="btn btn-line" href="#calendar">التقويم الأكاديمي</a>
       </div>
-      <div class="stage" aria-hidden="true">
-        <div class="halo"></div>
-        <div class="ring"></div>
-        <div class="ring r2"></div>
-        <img class="sanad" src="assets/sanad-hero.webp" alt="" width="335" height="611">
-        <div class="bubble">أهلاً، أنا سند 👋<br>معك خطوة بخطوة</div>
-        <span class="orb o1"><i></i>خطتك الدراسية</span>
-        <span class="orb o2"><i></i>مواعيد الفصل</span>
-        <span class="orb o3"><i></i>المكافأة</span>
-      </div>
+      <button class="next" id="nextCard" type="button" hidden>
+        <span class="next-n"><span><b id="nextNum"></b><small id="nextUnit"></small></span></span>
+        <span class="next-t"><small>القادم في التقويم</small><b id="nextTitle"></b><span id="nextDate"></span></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
     </div>
-    <span class="scroll-cue" aria-hidden="true"></span>
   </section>
 
   <!-- ═══ الأرقام ═══ -->
@@ -119,70 +106,57 @@
     </div>
   </div>
 
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee-track">
-      <span>التقويم الأكاديمي</span><i>✦</i><span>الإرشاد الأكاديمي</span><i>✦</i><span>تأهيل المرشدين</span><i>✦</i><span>الساعات التطوعية</span><i>✦</i><span>الفعاليات والزيارات</span><i>✦</i><span>دليل الخدمات</span><i>✦</i>
-      <span>التقويم الأكاديمي</span><i>✦</i><span>الإرشاد الأكاديمي</span><i>✦</i><span>تأهيل المرشدين</span><i>✦</i><span>الساعات التطوعية</span><i>✦</i><span>الفعاليات والزيارات</span><i>✦</i><span>دليل الخدمات</span><i>✦</i>
-    </div>
-  </div>
-
   <!-- ═══ التقويم ═══ -->
   <section class="sec" id="calendar" aria-labelledby="h-cal">
     <div class="wrap">
-      <div class="head" data-rv>
+      <div class="head center" data-rv>
         <p class="eyebrow">الفصل الدراسي الأول 1448هـ</p>
         <h2 id="h-cal">التقويم الأكاديمي</h2>
-        <p>كل مواعيد الفصل في مكان واحد: المكافأة، والإجازات، والاختبارات. اختر الشهر، واضغط على أي يوم، وأضف المواعيد لتقويم جوالك.</p>
+        <p>مواعيد المكافأة والإجازات والاختبارات، شهر بشهر.</p>
       </div>
 
-      <div class="cal" data-rv>
-        <div class="cal-main">
-          <div class="cal-top">
-            <div class="term">
-              <div class="term-l"><span>تقدّم الفصل · <b id="termWeek"></b></span><b id="termPct"></b></div>
-              <div class="term-bar"><i id="termBar"></i></div>
-            </div>
-            <button class="btn btn-line btn-sm" id="icsAll" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-              أضف التقويم كامل لجوالك
-            </button>
-          </div>
-          <div class="months" id="months" role="tablist" aria-label="أشهر الفصل"></div>
-          <div class="filters" id="filters" aria-label="تصفية حسب النوع"></div>
-          <h3 class="sr" id="calTitle" aria-live="polite"></h3>
-          <div class="dow" aria-hidden="true"><span title="رقم الأسبوع الدراسي">أسبوع</span><span>أحد</span><span>اثنين</span><span>ثلاثاء</span><span>أربعاء</span><span>خميس</span><span>جمعة</span><span>سبت</span></div>
-          <div class="days" id="days"></div>
-          <div class="cal-foot">
-            <div class="key">
-              <span><i style="border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)"></i>اليوم</span>
-              <span><i style="background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c-holiday) 30%,transparent) 0 3px,transparent 3px 6px)"></i>أسبوع إجازة</span>
-              <span><i style="background:color-mix(in srgb,var(--c-academic) 12%,transparent)"></i>نهاية الأسبوع</span>
-            </div>
-            <span>الرقم الصغير تحت كل يوم هو التاريخ الهجري</span>
-          </div>
-        </div>
-
-        <aside class="cal-side">
+      <div class="cal2" data-rv>
+        <div class="cal-bar">
           <div class="count" id="count">
-            <small>العد التنازلي للموعد القادم</small>
-            <h3 id="cdTitle"></h3>
-            <div class="clock" id="cdClock" aria-live="off">
+            <span class="count-dot"></span>
+            <div class="count-t"><small>الموعد القادم</small><b id="cdTitle"></b><span id="cdDate"></span></div>
+            <div class="clock" id="cdClock">
               <div><b id="cdD">0</b><span>يوم</span></div>
               <div><b id="cdH">0</b><span>ساعة</span></div>
               <div><b id="cdM">0</b><span>دقيقة</span></div>
-              <div><b id="cdS">0</b><span>ثانية</span></div>
+              <div class="sec-s"><b id="cdS">0</b><span>ثانية</span></div>
             </div>
-            <h3 id="cdToday" hidden>اليوم 🎉</h3>
-            <p id="cdDate"></p>
+            <b id="cdToday" hidden>اليوم 🎉</b>
           </div>
+          <div class="term">
+            <div class="term-l"><span><b id="termWeek"></b></span><b id="termPct"></b></div>
+            <div class="term-bar"><i id="termBar"></i></div>
+          </div>
+        </div>
+
+        <div class="months" id="months" role="tablist" aria-label="أشهر الفصل"></div>
+
+        <div class="cal-body">
           <div class="agenda">
-            <h3>مواعيد الشهر <small id="agCount"></small></h3>
-            <p class="note" id="dayInfo" hidden style="margin:-4px 0 10px"></p>
+            <div class="ag-head"><h3 id="calTitle" aria-live="polite"></h3><small id="agCount"></small></div>
+            <p class="day-info" id="dayInfo" hidden></p>
             <div class="ag-list" id="agList"></div>
           </div>
-        </aside>
+          <div class="mini">
+            <div class="dow" aria-hidden="true"><span>ح</span><span>ن</span><span>ث</span><span>ر</span><span>خ</span><span>ج</span><span>س</span></div>
+            <div class="days" id="days"></div>
+            <div class="legend" id="legend"></div>
+          </div>
+        </div>
+
+        <div class="cal-foot">
+          <span>الرقم الصغير تحت اليوم هو التاريخ الهجري · تأكد دائماً من التقويم الرسمي للجامعة</span>
+          <button class="btn btn-line btn-sm" id="icsAll" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            أضف كل المواعيد لجوالك
+          </button>
+        </div>
       </div>
-      <p class="note">المواعيد منقولة من تقويم الفصل الدراسي الأول 1448هـ. تأكد دائماً من التقويم الرسمي للجامعة.</p>
     </div>
   </section>
 
@@ -340,25 +314,6 @@
     </div>
   </section>
 
-  <!-- ═══ سند ═══ -->
-  <section class="sec" aria-labelledby="h-sanad" style="padding-block:0 clamp(64px,9vw,112px)">
-    <div class="wrap">
-      <div class="guide" data-rv>
-        <img src="assets/sanad-guide.webp" alt="سند يحمل دفتراً ويبتسم" width="107" height="201">
-        <div>
-          <p class="eyebrow">تعرّف على سند</p>
-          <h2 id="h-sanad" style="font-size:clamp(1.6rem,3.6vw,2.3rem)">وش تحتاج الحين؟</h2>
-          <div class="quick">
-            <a href="#calendar">أبغى أعرف مواعيد الفصل <span>التقويم ←</span></a>
-            <a href="#services">أحتاج أعرف خدمة جامعية <span>الدليل ←</span></a>
-            <a href="volunteer-hours.html">كم ساعة تطوعية عندي؟ <span>الساعات ←</span></a>
-            <a href="#join">أبغى أنضم للنادي <span>الانضمام ←</span></a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ═══ الفريق ═══ -->
   <section class="sec tint" id="team" aria-labelledby="h-team">
     <div class="wrap">
@@ -495,7 +450,6 @@
     <div class="wrap">
       <div class="finale" data-rv>
         <div class="finale-glow" aria-hidden="true"></div>
-        <img src="assets/sanad-guide.webp" alt="" width="107" height="201" class="finale-sanad">
         <p class="eyebrow plain">رحلتك تبدأ من هنا</p>
         <h2 id="h-cta">جاهز تخلي فصلك الجاي<br><em>أوضح وأسهل؟</em></h2>
         <p>انضم لمجتمع من الطلاب اللي يرشدون بعض، واحضر فعالياتنا، واجمع ساعاتك التطوعية.</p>
@@ -535,6 +489,30 @@
     </div>
   </div>
 </footer>
+
+<div class="bot" id="bot">
+  <div class="bot-tip" id="botTip" role="status" hidden></div>
+  <div class="bot-panel" id="botPanel" role="dialog" aria-label="سند، مساعد النادي" hidden>
+    <div class="bot-head">
+      <img src="assets/sanad-bot.webp" alt="" width="40" height="40">
+      <div><b>سند</b><small>مساعدك في النادي</small></div>
+      <button class="bot-x" id="botX" type="button" aria-label="إغلاق">×</button>
+    </div>
+    <p class="bot-msg" id="botMsg">هلا! أنا سند 👋 وش تبي تسوي؟</p>
+    <div class="bot-acts">
+      <a href="#calendar" data-bot>📅 مواعيد الفصل</a>
+      <a href="volunteer-hours.html">⏱️ كم ساعاتي التطوعية؟</a>
+      <a href="#services" data-bot>🧭 وين أروح؟ دليل الخدمات</a>
+      <a href="#events" data-bot>📸 فعاليات النادي</a>
+      <a href="#faq-sec" data-bot>❓ أسئلة شائعة</a>
+      <a href="#join" data-bot>✨ أبغى أنضم للنادي</a>
+    </div>
+  </div>
+  <button class="bot-btn" id="botBtn" type="button" aria-label="افتح سند، مساعد النادي" aria-expanded="false" aria-controls="botPanel">
+    <img src="assets/sanad-bot.webp" alt="" width="64" height="64">
+    <span class="bot-ping" aria-hidden="true"></span>
+  </button>
+</div>
 
 <nav class="tabbar" aria-label="تنقل سريع">
   <a href="#top"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></a>

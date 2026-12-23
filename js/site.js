@@ -124,21 +124,9 @@
     mBox.append(b);
   });
 
-  // الفلاتر
-  const fBox = $("#filters");
-  [["all", "الكل", null], ...Object.entries(S.types).map(([k, v]) => [k, v.label, v.c])].forEach(([k, label, c]) => {
-    const b = el("button", "chip" + (k === "all" ? " on" : ""));
-    b.type = "button";
-    if (c) { b.style.setProperty("--c", c); b.append(el("i")); }
-    b.append(document.createTextNode(label));
-    b.setAttribute("aria-pressed", k === "all");
-    b.addEventListener("click", () => {
-      filter = k;
-      $$(".chip", fBox).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
-      renderCal();
-    });
-    fBox.append(b);
-  });
+  // دليل الألوان
+  const lg = $("#legend");
+  Object.values(S.types).forEach(v => { const sp = el("span"); const i = el("i"); i.style.setProperty("--c", v.c); sp.append(i, document.createTextNode(v.label)); lg.append(sp); });
 
   const grid = $("#days"), agList = $("#agList");
   function renderCal() {
@@ -146,19 +134,12 @@
     $$(".month", mBox).forEach((b, i) => { b.classList.toggle("on", i === curMonth); b.setAttribute("aria-selected", i === curMonth); });
     const on = $$(".month", mBox)[curMonth];
     if (on) mBox.scrollTo({ left: on.offsetLeft - mBox.clientWidth / 2 + on.clientWidth / 2, behavior: reduce ? "auto" : "smooth" });
-    $("#calTitle").textContent = MONTHS[m.getMonth()] + " " + m.getFullYear();
+    $("#calTitle").textContent = "مواعيد " + MONTHS[m.getMonth()];
 
     grid.textContent = "";
     const first = new Date(m.getFullYear(), m.getMonth(), 1);
     const last = new Date(m.getFullYear(), m.getMonth() + 1, 0);
     for (let ws = addDays(first, -first.getDay()); ws <= last; ws = addDays(ws, 7)) {
-      // رقم الأسبوع (من أول يوم دراسي في الصف)
-      let w = null;
-      for (let k = 0; k < 7 && !w; k++) w = weekOf(addDays(ws, k));
-      const wk = el("div", "wk" + (w && w.brk ? " brk" : ""));
-      wk.textContent = w ? (w.brk ? "إجازة" : w.n) : "";
-      if (w) wk.title = w.brk ? "أسبوع إجازة الخريف" : "الأسبوع " + ORD[w.n - 1];
-      grid.append(wk);
 
       for (let k = 0; k < 7; k++) {
         const d = addDays(ws, k), kk = key(d), list = byDay[kk] || [];
@@ -253,7 +234,7 @@
     $("#nextTitle").textContent = next.t;
     $("#nextDate").textContent = gFull(next.s);
     nc.hidden = false;
-    nc.addEventListener("click", () => { curMonth = months.findIndex(m => m.getMonth() === next.s.getMonth() && m.getFullYear() === next.s.getFullYear()); selected = next.s; renderCal(); });
+    nc.addEventListener("click", () => { $("#calendar").scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); curMonth = months.findIndex(m => m.getMonth() === next.s.getMonth() && m.getFullYear() === next.s.getFullYear()); selected = next.s; renderCal(); });
     // العد التنازلي
     const box = $("#count");
     box.style.setProperty("--ev", c);
@@ -448,6 +429,50 @@
       window.open(GF + "viewform?usp=pp_url&" + data.toString(), "_blank", "noopener");
     } finally { GB.disabled = false; GB.textContent = label; }
   });
+
+
+  /* ════════════ سند: البوت العائم ════════════ */
+  const botEl = $("#bot"), botBtn = $("#botBtn"), botPanel = $("#botPanel"), botTip = $("#botTip");
+  if (botEl) {
+    const nextEv = evs.find(e => e.e2 >= today);
+    if (nextEv) {
+      const dd = diffDays(today, nextEv.s);
+      $("#botMsg").textContent = "هلا! أنا سند 👋 " + (dd <= 0 ? "اليوم: " + nextEv.t + "." : "باقي " + (dd === 1 ? "يوم واحد" : dd === 2 ? "يومين" : dd + (dd <= 10 ? " أيام" : " يوم")) + " على " + nextEv.t + ".") + " وش تبي تسوي؟";
+    }
+    let tipT;
+    const setOpen = open => {
+      botPanel.hidden = !open;
+      botEl.classList.toggle("open", open);
+      botBtn.setAttribute("aria-expanded", open);
+      if (open) { botTip.hidden = true; botEl.classList.add("seen"); }
+    };
+    botBtn.addEventListener("click", () => setOpen(botPanel.hidden));
+    $("#botX").addEventListener("click", () => setOpen(false));
+    $$("[data-bot]", botPanel).forEach(a => a.addEventListener("click", () => setOpen(false)));
+    addEventListener("keydown", e => { if (e.key === "Escape") setOpen(false); });
+    document.addEventListener("click", e => { if (!botEl.contains(e.target)) setOpen(false); });
+
+    // نصيحة صغيرة مرة وحدة لكل قسم
+    const TIPS = {
+      calendar: "اضغط على أي شهر، وتقدر تضيف المواعيد لتقويم جوالك 📅",
+      events: "اسحب الصور أو اضغط عليها تشوفها أكبر 📸",
+      services: "اكتب مشكلتك في البحث وأدلك على الجهة 🧭",
+      train: "جرّب تكون مرشد! ٦ حالات قصيرة 💡",
+      join: "التسجيل ما ياخذ دقيقة ✨"
+    };
+    const shown = new Set();
+    const tipObs = new IntersectionObserver(es => es.forEach(e => {
+      const id = e.target.id;
+      if (!e.isIntersecting || shown.has(id) || !botPanel.hidden) return;
+      shown.add(id);
+      botTip.textContent = TIPS[id];
+      botTip.hidden = false;
+      clearTimeout(tipT);
+      tipT = setTimeout(() => { botTip.hidden = true; }, 4500);
+    }), { threshold: .35 });
+    Object.keys(TIPS).forEach(id => { const n = document.getElementById(id); if (n) tipObs.observe(n); });
+    botTip.addEventListener("click", () => setOpen(true));
+  }
 
   $("#yr").textContent = new Date().getFullYear();
   watch();
