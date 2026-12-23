@@ -601,3 +601,25 @@ main{counter-reset:sec}
   .dept{padding:16px}
   .dept h3{min-height:0}
 }
+/* الفريق في الجوال */
+@media (max-width:640px){
+  .depts{grid-template-columns:minmax(0,1fr);gap:12px}
+  .dept{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;align-items:center;padding:16px 16px 8px}
+  .dept .ico{margin:0;width:44px;height:44px}
+  .dept h3{min-height:0;font-size:1.05rem;margin:0}
+  .dept .ld,.dept ul{grid-column:1/-1}
+  .dept .ld{margin:14px 0 4px;padding:10px 12px}
+  .dept .ld b{font-size:1rem}
+  .dept ul{gap:0}
+  .dept li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 2px;font-size:.8rem}
+  .dept li+li{border-top:1px dashed var(--bd2)}
+  .dept li b{display:inline;font-size:.92rem;white-space:nowrap}
+  .core .lead-card small{font-size:.78rem}
+  .av{width:46px;height:46px;font-size:1.05rem}
+  .lead-card.main .av{width:64px;height:64px;font-size:1.5rem}
+  .lead-card.main b{font-size:1.35rem}
+}
+@media (max-width:360px){
+  .dept li{flex-direction:column;align-items:flex-start;gap:2px}
+  .hero h1{font-size:2.4rem}
+}
