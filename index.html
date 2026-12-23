@@ -142,13 +142,17 @@
         <div class="ex-card pomo" id="pomo">
           <div class="ex-h"><b>مؤقت المذاكرة</b><small id="pomoDone">0 جلسات اليوم</small></div>
           <div class="seg pomo-modes" role="tablist">
-            <button class="on" type="button" data-min="25">مذاكرة 25</button>
-            <button type="button" data-min="5">استراحة 5</button>
-            <button type="button" data-min="15">طويلة 15</button>
+            <button class="on" type="button" data-mode="focus">مذاكرة</button>
+            <button type="button" data-mode="break">استراحة</button>
           </div>
           <div class="pomo-ring">
             <svg viewBox="0 0 220 220" aria-hidden="true"><circle class="t" cx="110" cy="110" r="98"/><circle class="v" id="pomoArc" cx="110" cy="110" r="98"/></svg>
             <div><b id="pomoTime">25:00</b><small id="pomoLbl">جلسة تركيز</small></div>
+          </div>
+          <div class="pomo-len" id="pomoLen">
+            <button class="icon-btn" id="pomoMinus" type="button" aria-label="قلّل 5 دقايق">−</button>
+            <span><b id="pomoMin">25</b> دقيقة</span>
+            <button class="icon-btn" id="pomoPlus" type="button" aria-label="زِد 5 دقايق">+</button>
           </div>
           <div class="pomo-acts">
             <button class="btn btn-gold" id="pomoGo" type="button">ابدأ</button>
@@ -520,6 +524,7 @@
   </div>
 </dialog>
 
+<div class="cheer" id="cheer" role="status" hidden></div>
 <div class="bot" id="bot">
   <div class="bot-tip" id="botTip" role="status" hidden></div>
   <div class="bot-panel" id="botPanel" role="dialog" aria-label="سند، مساعد النادي" hidden>

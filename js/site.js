@@ -673,20 +673,58 @@
       $("#exSub").textContent = left > 0 ? "خطط مذاكرتك من الحين، وجهزنا لك العُدّة كاملة هنا. بالتوفيق 🤍" : "شد حيلك، باقي القليل 💪 كل اللي تحتاجه للمذاكرة هنا.";
     }
 
-    /* مؤقت المذاكرة */
+    /* مؤقت المذاكرة: من 5 إلى 180 دقيقة، مع رسالة تحفيزية كل 5 دقايق */
     const tKey = "pomo-" + today.toISOString().slice(0, 10);
-    let done = +(localStorage.getItem(tKey) || 0), total = 25 * 60, rem = total, timer = null, endAt = 0;
+    let lens; try { lens = JSON.parse(localStorage.getItem("pomo-len")) || {}; } catch (e) { lens = {}; }
+    lens = { focus: lens.focus || 25, break: lens.break || 5 };
+    let mode = "focus", done = +(localStorage.getItem(tKey) || 0), total = lens.focus * 60, rem = total, timer = null, endAt = 0, lastCheer = 0;
     const arc = $("#pomoArc"), C = 2 * Math.PI * 98, baseTitle = document.title;
     arc.style.strokeDasharray = C;
-    const toAr = n => String(n);
-    const sess = n => n === 1 ? "جلسة وحدة" : n === 2 ? "جلستين" : toAr(n) + (n >= 3 && n <= 10 ? " جلسات" : " جلسة");
+    const sess = n => n === 1 ? "جلسة وحدة" : n === 2 ? "جلستين" : n + (n >= 3 && n <= 10 ? " جلسات" : " جلسة");
+    const minTxt = m => m === 1 ? "دقيقة" : m === 2 ? "دقيقتين" : m + (m >= 3 && m <= 10 ? " دقايق" : " دقيقة");
+    const fmt = r => { const h = Math.floor(r / 3600), m = Math.floor(r % 3600 / 60), s2 = r % 60; return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(s2).padStart(2, "0"); };
     const paint = () => {
-      const m = Math.floor(rem / 60), sec = rem % 60, t = String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+      const t = fmt(rem);
       $("#pomoTime").textContent = t;
+      $("#pomoTime").classList.toggle("long", rem >= 3600);
       arc.style.strokeDashoffset = C * (1 - rem / total);
-      document.title = timer ? "⏳ " + t + " · مذاكرة" : baseTitle;
+      document.title = timer ? "⏳ " + t + (mode === "focus" ? " · مذاكرة" : " · استراحة") : baseTitle;
       $("#pomoDone").textContent = (done ? sess(done) : "0 جلسات") + " اليوم";
+      $("#pomoMin").textContent = lens[mode];
+      const busy = !!timer || rem < total;
+      $("#pomoMinus").disabled = busy || lens[mode] <= 5;
+      $("#pomoPlus").disabled = busy || lens[mode] >= 180;
+      $("#pomoLen").classList.toggle("locked", busy);
     };
+    const setLen = d => {
+      lens[mode] = Math.min(180, Math.max(5, lens[mode] + d));
+      try { localStorage.setItem("pomo-len", JSON.stringify(lens)); } catch (e) {}
+      total = rem = lens[mode] * 60; paint();
+    };
+    // ضغطة تزيد/تنقص 5، والضغط المطوّل يكمّل
+    [["#pomoMinus", -5], ["#pomoPlus", 5]].forEach(([sel, d]) => {
+      const b = $(sel); let hold = null, rep = null;
+      const end = () => { clearTimeout(hold); clearInterval(rep); };
+      b.addEventListener("pointerdown", () => { if (b.disabled) return; setLen(d); hold = setTimeout(() => { rep = setInterval(() => { if (b.disabled) return end(); setLen(d); }, 120); }, 450); });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, end));
+      b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setLen(d); } });
+    });
+
+    /* رسائل التحفيز */
+    const cheer = $("#cheer");
+    let cheerT = null;
+    const CHEERS = [
+      "مرت {e} 💪 كمّل، أنت قدها!", "{e} تركيز كامل 👏 باقي {r} بس.", "ممتاز! {e} من الإنجاز ✨ لا توقف الحين.",
+      "كل دقيقة تقربك من هدفك 🎯 مرت {e}.", "أداء عظيم 🔥 {e} وأنت ماسك نفسك.", "شد حيلك 📚 باقي {r} وتخلص الجلسة.",
+      "{e} من العطاء لنفسك 🤍 كمّل.", "مخك يشكرك 🧠 مرت {e} تركيز.", "ولا شيء يوقفك 🚀 باقي {r}.", "استمر! اللي يزرع يحصد 🌱 مرت {e}."
+    ];
+    const showCheer = txt => {
+      cheer.textContent = txt; cheer.hidden = false;
+      requestAnimationFrame(() => cheer.classList.add("on"));
+      clearTimeout(cheerT); cheerT = setTimeout(() => { cheer.classList.remove("on"); setTimeout(() => { cheer.hidden = true; }, 400); }, 6000);
+    };
+    cheer.addEventListener("click", () => { cheer.classList.remove("on"); cheer.hidden = true; });
+
     const beep = () => {
       try {
         const ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -697,26 +735,33 @@
     const stop = () => { clearInterval(timer); timer = null; $("#pomoGo").textContent = rem < total ? "كمّل" : "ابدأ"; paint(); };
     const tick = () => {
       rem = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+      const elapsedMin = Math.floor((total - rem) / 60);
+      if (mode === "focus" && rem > 0 && elapsedMin >= 5 && elapsedMin % 5 === 0 && elapsedMin !== lastCheer) {
+        lastCheer = elapsedMin;
+        const remMin = Math.ceil(rem / 60);
+        const msg = remMin <= 5 ? "باقي " + minTxt(remMin) + " بس! 🔥 خلّصها بقوة." : CHEERS[(elapsedMin / 5 - 1) % CHEERS.length].replace("{e}", minTxt(elapsedMin)).replace("{r}", minTxt(remMin));
+        showCheer(msg);
+      }
       if (rem === 0) {
         stop(); beep();
-        const focus = total === 25 * 60;
-        if (focus) { done++; try { localStorage.setItem(tKey, done); } catch (e) {} }
-        $("#pomoLbl").textContent = focus ? "أحسنت! خذ استراحة ☕" : "يلا نرجع نركز 📚";
-        rem = total; $("#pomoGo").textContent = "ابدأ";
+        if (mode === "focus") { done++; try { localStorage.setItem(tKey, done); } catch (e) {} }
+        $("#pomoLbl").textContent = mode === "focus" ? "أحسنت! خذ استراحة ☕" : "يلا نرجع نركز 📚";
+        showCheer(mode === "focus" ? "🎉 خلّصت " + minTxt(lens.focus) + " تركيز! تستاهل استراحة." : "☕ خلصت الاستراحة، يلا نرجع؟");
+        rem = total; lastCheer = 0; $("#pomoGo").textContent = "ابدأ";
       }
       paint();
     };
     $("#pomoGo").addEventListener("click", () => {
       if (timer) return stop();
       endAt = Date.now() + rem * 1000; timer = setInterval(tick, 250);
-      $("#pomoGo").textContent = "إيقاف مؤقت"; $("#pomoLbl").textContent = total === 25 * 60 ? "جلسة تركيز" : "استراحة";
+      $("#pomoGo").textContent = "إيقاف مؤقت"; $("#pomoLbl").textContent = mode === "focus" ? "جلسة تركيز" : "استراحة";
       paint();
     });
-    $("#pomoReset").addEventListener("click", () => { clearInterval(timer); timer = null; rem = total; $("#pomoGo").textContent = "ابدأ"; paint(); });
+    $("#pomoReset").addEventListener("click", () => { clearInterval(timer); timer = null; rem = total; lastCheer = 0; $("#pomoGo").textContent = "ابدأ"; $("#pomoLbl").textContent = mode === "focus" ? "جلسة تركيز" : "استراحة"; paint(); });
     $$(".pomo-modes button").forEach(b => b.addEventListener("click", () => {
       $$(".pomo-modes button").forEach(x => x.classList.toggle("on", x === b));
-      clearInterval(timer); timer = null; total = rem = +b.dataset.min * 60;
-      $("#pomoLbl").textContent = b.dataset.min === "25" ? "جلسة تركيز" : "استراحة";
+      clearInterval(timer); timer = null; mode = b.dataset.mode; total = rem = lens[mode] * 60; lastCheer = 0;
+      $("#pomoLbl").textContent = mode === "focus" ? "جلسة تركيز" : "استراحة";
       $("#pomoGo").textContent = "ابدأ"; paint();
     }));
     paint();
