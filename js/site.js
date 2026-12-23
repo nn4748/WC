@@ -285,7 +285,9 @@
     const img = el("img"); img.src = e.img; img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.width = 960; img.height = 720;
     const bd = el("span", "ev-bd");
     bd.append(el("small", "", e.date), el("b", "", e.t), el("span", "", e.p));
-    b.append(img, bd);
+    const z = el("span", "zoom");
+    z.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>';
+    b.append(img, z, bd);
     b.setAttribute("aria-label", e.t + "، " + e.date);
     b.addEventListener("click", () => openLb(i));
     bento.append(b);
@@ -302,6 +304,57 @@
   $("#lbClose").addEventListener("click", () => lb.close());
   lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
   lb.addEventListener("keydown", e => { if (e.key === "ArrowLeft") openLb(lbi + 1); if (e.key === "ArrowRight") openLb(lbi - 1); });
+
+
+  /* ———— نقاط سحب الفعاليات في الجوال ———— */
+  const evDots = $("#evDots");
+  S.events.forEach(() => evDots.append(el("i")));
+  const syncDots = () => {
+    const cards = $$(".ev", bento);
+    const mid = bento.getBoundingClientRect().left + bento.clientWidth / 2;
+    let best = 0, bd = Infinity;
+    cards.forEach((c, i) => { const r = c.getBoundingClientRect(); const d = Math.abs(r.left + r.width / 2 - mid); if (d < bd) { bd = d; best = i; } });
+    $$("i", evDots).forEach((d, i) => d.classList.toggle("on", i === best));
+  };
+  bento.addEventListener("scroll", () => requestAnimationFrame(syncDots), { passive: true });
+  syncDots();
+
+  /* ———— توهج يتبع الماوس ———— */
+  if (matchMedia("(hover: hover)").matches) {
+    document.addEventListener("pointermove", e => {
+      const c = e.target.closest && e.target.closest(".card,.lead-card");
+      if (!c) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--mx", (e.clientX - r.left) + "px");
+      c.style.setProperty("--my", (e.clientY - r.top) + "px");
+    }, { passive: true });
+  }
+
+  /* ———— أحرف أولى لأسماء الفريق ———— */
+  $$(".lead-card b, .dept .ld b").forEach(b => {
+    const n = b.textContent.replace(/^أ\.\s*/, "").trim();
+    const av = el("span", "av", n.charAt(0));
+    av.setAttribute("aria-hidden", "true");
+    const host = b.closest(".ld") || b.closest(".lead-card");
+    host.prepend(av);
+  });
+
+  /* ———— شريط الجوال السفلي ———— */
+  const tabbar = $(".tabbar");
+  if (tabbar) {
+    const tabs = $$("a[href^='#']", tabbar);
+    const tspy = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) tabs.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+    }), { rootMargin: "-45% 0px -50% 0px" });
+    tabs.forEach(a => { const s2 = $(a.getAttribute("href")); if (s2) tspy.observe(s2); });
+    let lastY = scrollY;
+    addEventListener("scroll", () => {
+      const y = scrollY;
+      if (y > lastY + 4 && y > 400) tabbar.classList.add("hide");
+      else if (y < lastY - 4) tabbar.classList.remove("hide");
+      lastY = y;
+    }, { passive: true });
+  }
 
   /* ———— رموز الشعار ———— */
   $$(".sym").forEach(b => b.addEventListener("click", () => {
