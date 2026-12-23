@@ -337,13 +337,36 @@
     }, { passive: true });
   }
 
+
+  /* ———— تبويبات (عن النادي / أدوات الطالب) ———— */
+  $$(".seg").forEach(seg => {
+    const btns = $$("button", seg);
+    btns.forEach(b => b.addEventListener("click", () => {
+      btns.forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); });
+      if (b.dataset.seg != null) $$("[data-panel]", seg.nextElementSibling).forEach(p => p.hidden = p.dataset.panel !== b.dataset.seg);
+      if (b.dataset.tool) $$(".tool").forEach(t => t.hidden = t.id !== b.dataset.tool);
+    }));
+  });
+  // روابط مباشرة لأداة معينة (من البوت مثلاً)
+  const openTool = id => { const b = $(`[data-tool="${id}"]`); if (b) b.click(); };
+  if (["services", "road", "train"].includes(location.hash.slice(1))) { openTool(location.hash.slice(1)); }
+
+  /* ———— أرقام حية من شيت الساعات ———— */
+  const setCount = (n, v) => { n.dataset.count = v; n.textContent = "0"; cnt.observe(n); };
+  setCount($("#stEvents"), S.events.length);
+  fetch("/api/hours?stats=1").then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !d.hours) return;
+    setCount($("#stHoursN"), d.hours); $("#stHours").hidden = false;
+    setCount($("#stVolN"), d.volunteers); $("#stVol").hidden = false;
+  }).catch(() => {});
+
   /* ———— رموز الشعار ———— */
   $$(".sym").forEach(b => b.addEventListener("click", () => {
     $$(".sym").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-expanded", x === b); });
   }));
 
   /* ———— دليل الخدمات ———— */
-  let svcType = "الكل";
+  let svcType = "الكل", showAll = false;
   const chips = $("#svcChips"), svcList = $("#svcList"), q = $("#q"), empty = $("#svcEmpty");
   ["الكل", ...new Set(S.services.map(s => s[1]))].forEach(t => {
     const b = el("button", "chip" + (t === "الكل" ? " on" : ""), t);
@@ -361,10 +384,22 @@
     const r = S.services.filter(o => (svcType === "الكل" || o[1] === svcType) && (!s || o.join(" ").includes(s)));
     svcList.textContent = "";
     r.forEach(o => {
-      const c = el("article", "card svc");
-      c.append(el("span", "tag", o[1]), el("h3", "", o[0]), el("p", "meta", "↖ " + o[2]), el("p", "", o[3]), el("p", "tip", "نصيحة: " + o[4]));
-      svcList.append(c);
+      const d = el("details", "svc2");
+      const sm = el("summary");
+      sm.append(el("span", "tag", o[1]), el("b", "", o[0]), el("small", "", o[2]));
+      const body = el("div", "svc-bd");
+      body.append(el("p", "", o[3]), el("p", "tip", "💡 " + o[4]));
+      d.append(sm, body);
+      svcList.append(d);
     });
+    const LIMIT = 6;
+    if (!s && svcType === "الكل" && !showAll && r.length > LIMIT) {
+      $$(".svc2", svcList).slice(LIMIT).forEach(d => d.hidden = true);
+      const more = el("button", "btn btn-line btn-sm svc-more", "عرض كل الخدمات (" + r.length + ")");
+      more.type = "button";
+      more.addEventListener("click", () => { showAll = true; renderSvc(); });
+      svcList.append(more);
+    }
     empty.hidden = r.length > 0;
   }
   q.addEventListener("input", renderSvc);
@@ -455,10 +490,7 @@
     // نصيحة صغيرة مرة وحدة لكل قسم
     const TIPS = {
       calendar: "اضغط على أي شهر، وتقدر تضيف المواعيد لتقويم جوالك 📅",
-      events: "اسحب الصور أو اضغط عليها تشوفها أكبر 📸",
-      services: "اكتب مشكلتك في البحث وأدلك على الجهة 🧭",
-      train: "جرّب تكون مرشد! ٦ حالات قصيرة 💡",
-      join: "التسجيل ما ياخذ دقيقة ✨"
+      tools: "تبي تعرف وين تروح؟ اكتب مشكلتك في البحث 🧭"
     };
     const shown = new Set();
     const tipObs = new IntersectionObserver(es => es.forEach(e => {

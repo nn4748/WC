@@ -22,7 +22,6 @@
 <body>
 <a class="sr" href="#main">تخطَّ إلى المحتوى</a>
 <div class="prog" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
 
 <header class="top">
   <div class="wrap bar">
@@ -33,11 +32,10 @@
     </a>
     <nav class="nav" aria-label="أقسام الموقع">
       <a href="#calendar">التقويم</a>
-      <a href="#about">عن النادي</a>
       <a href="#events">الفعاليات</a>
-      <a href="#services">دليل الخدمات</a>
+      <a href="#about">عن النادي</a>
+      <a href="#tools">أدوات الطالب</a>
       <a href="#team">الفريق</a>
-      <a href="#train">تدرّب كمرشد</a>
       <a href="#join">انضم</a>
     </nav>
     <div class="bar-actions">
@@ -60,13 +58,12 @@
   </div>
   <nav aria-label="أقسام الموقع">
     <a href="#calendar">التقويم الأكاديمي</a>
-    <a href="#about">عن النادي</a>
     <a href="#events">الفعاليات</a>
-    <a href="#services">دليل الخدمات</a>
+    <a href="#about">عن النادي</a>
+    <a href="#tools">أدوات الطالب</a>
     <a href="#team">فريق النادي</a>
-    <a href="#train">تدرّب كمرشد</a>
     <a href="#join">انضم إلينا</a>
-    <a href="#faq">أسئلة شائعة</a>
+    <a href="#faq-sec">أسئلة شائعة</a>
   </nav>
   <a class="btn btn-gold" href="volunteer-hours.html">ساعاتي التطوعية</a>
 </div>
@@ -98,10 +95,10 @@
   <div class="stats">
     <div class="wrap">
       <div class="stats-in" data-rv>
-        <div class="stat"><b data-count="7">0</b><span>فعاليات هذا الفصل</span></div>
-        <div class="stat"><b data-count="5">0</b><span>إدارات</span></div>
-        <div class="stat"><b data-count="12">0</b><span>لجنة</span></div>
-        <div class="stat"><b data-count="4">0</b><span>مسارات إرشاد</span></div>
+        <div class="stat" id="stHours" hidden><b data-count="0" id="stHoursN">0</b><span>ساعة تطوعية قدّمها أعضاؤنا</span></div>
+        <div class="stat" id="stVol" hidden><b data-count="0" id="stVolN">0</b><span>عضو متطوع</span></div>
+        <div class="stat"><b data-count="0" id="stEvents">0</b><span>فعالية هذا الفصل</span></div>
+        <div class="stat"><b data-count="5">0</b><span>إدارات و١٢ لجنة</span></div>
       </div>
     </div>
   </div>
@@ -160,86 +157,6 @@
     </div>
   </section>
 
-  <!-- ═══ عن النادي ═══ -->
-  <section class="sec tint" id="about" aria-labelledby="h-about">
-    <div class="wrap">
-      <div class="about">
-        <div data-rv>
-          <p class="eyebrow">من نحن</p>
-          <div class="head" style="margin-bottom:0">
-            <h2 id="h-about">نادٍ يضع الطالب في قلب القرار</h2>
-            <p>نؤمن أن القرار الأكاديمي الجيد يبدأ بفهم الظروف والخيارات. لذلك نقدم الإرشاد شراكة تُمكّن الطالب، لا وصاية تفرض عليه.</p>
-          </div>
-          <div class="sym-list">
-            <button class="sym on" type="button" aria-expanded="true"><span class="n">01</span><span><b>القبعة الدراسية</b><span>ترمز إلى التعليم والمعرفة والتطوير الأكاديمي.</span></span></button>
-            <button class="sym" type="button" aria-expanded="false"><span class="n">02</span><span><b>الدائرة</b><span>ترمز إلى الحماية والاحتواء، والشمول في تقديم الدعم والإرشاد.</span></span></button>
-            <button class="sym" type="button" aria-expanded="false"><span class="n">03</span><span><b>الإنسان</b><span>يمثل الطالب، ويعكس الإيمان بقدراته وإمكاناته التي تنمو من خلال التعليم والإرشاد.</span></span></button>
-            <button class="sym" type="button" aria-expanded="false"><span class="n">04</span><span><b>الكتاب المفتوح</b><span>يرمز إلى المعرفة، والتعلم المستمر، والانفتاح على الأفكار والعلوم.</span></span></button>
-          </div>
-        </div>
-        <div class="logo-stage" data-rv>
-          <img class="logo-dark" src="assets/logo-w.webp" alt="شعار نادي الإرشاد الأكاديمي" width="360" height="347">
-          <img class="logo-light" src="assets/logo-n.webp" alt="شعار نادي الإرشاد الأكاديمي" width="360" height="347">
-        </div>
-      </div>
-
-      <div class="grid g3 pillars">
-        <article class="card" data-rv>
-          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>
-          <h3>رسالتنا</h3>
-          <p>تمكين الطالب من اتخاذ قرارات أكاديمية واعية، عبر إرشاد مهني وأدوات عملية تناسب احتياجه.</p>
-        </article>
-        <article class="card" data-rv style="transition-delay:80ms">
-          <div class="ico"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
-          <h3>رؤيتنا</h3>
-          <p>أن يكون النادي المرجع الأول للإرشاد الأكاديمي الطلابي، وأن يصنع جيلاً من المرشدين الواعين.</p>
-        </article>
-        <article class="card" data-rv style="transition-delay:160ms">
-          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/></svg></div>
-          <h3>قيمنا</h3>
-          <p>الوعي، والدعم لجميع الطلبة، والتطوير المستمر للمهارات، والتميز في كل خطوة من الرحلة.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══ البرامج ═══ -->
-  <section class="sec" id="programs" aria-labelledby="h-programs">
-    <div class="wrap">
-      <div class="head center" data-rv>
-        <p class="eyebrow">ماذا نقدم</p>
-        <h2 id="h-programs">أربعة مسارات تغطي رحلتك</h2>
-        <p>من أول يوم حتى ما بعد النتائج، ومن الاستشارة الفردية حتى التدريب.</p>
-      </div>
-      <div class="grid g4">
-        <article class="card" data-rv>
-          <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-          <span class="tag">جلسات فردية</span>
-          <h3>الإرشاد الأكاديمي</h3>
-          <p>مواعيد لمناقشة الخطة الدراسية والمعدل والتحديات الأكاديمية، بسرية تامة.</p>
-        </article>
-        <article class="card" data-rv style="transition-delay:70ms">
-          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div>
-          <span class="tag">ورش</span>
-          <h3>التطوير والمهارات</h3>
-          <p>إدارة الوقت، وتنظيم المذاكرة، وتقنيات الاستعداد للاختبارات.</p>
-        </article>
-        <article class="card" data-rv style="transition-delay:140ms">
-          <div class="ico"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></div>
-          <span class="tag">تدريب</span>
-          <h3>تأهيل المرشدين</h3>
-          <p>برنامج لتدريب الطلاب المهتمين بالإرشاد، يشمل حل الحالات والتغذية الراجعة المنتظمة.</p>
-        </article>
-        <article class="card" data-rv style="transition-delay:210ms">
-          <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14h3v3H8z"/></svg></div>
-          <span class="tag">فعاليات</span>
-          <h3>الأنشطة والفعاليات</h3>
-          <p>حملات ومبادرات وزيارات تعرّف الطلاب بالخدمات واللوائح الأكاديمية.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- ═══ الفعاليات ═══ -->
   <section class="sec tint" id="events" aria-labelledby="h-events">
     <div class="wrap">
@@ -276,121 +193,123 @@
     </div>
   </dialog>
 
-  <!-- ═══ دليل الخدمات ═══ -->
-  <section class="sec" id="services" aria-labelledby="h-services">
-    <div class="wrap">
-      <div class="head" data-rv>
-        <p class="eyebrow">دليل سريع</p>
-        <h2 id="h-services">وين أروح؟ دليل الخدمات الأكاديمية</h2>
-        <p>اكتب مشكلتك أو احتياجك، ويطلع لك الجهة اللي تتجه لها مع نصيحة سريعة.</p>
+  <!-- ═══ عن النادي ═══ -->
+  <section class="sec" id="about" aria-labelledby="h-about">
+    <div class="wrap about2">
+      <div data-rv>
+        <p class="eyebrow">من نحن</p>
+        <div class="head" style="margin-bottom:22px">
+          <h2 id="h-about">إرشاد يُبصّر، وطريق يتيسّر</h2>
+          <p>نادٍ طلابي يساعدك تفهم نظامك الأكاديمي وتتخذ قراراتك بوعي، ويفتح باب التدريب لكل من يبغى يرشد زملاءه.</p>
+        </div>
+        <div class="seg" role="tablist" aria-label="عن النادي">
+          <button type="button" role="tab" class="on" aria-selected="true" data-seg="0">رسالتنا</button>
+          <button type="button" role="tab" aria-selected="false" data-seg="1">رؤيتنا</button>
+          <button type="button" role="tab" aria-selected="false" data-seg="2">قيمنا</button>
+        </div>
+        <div class="seg-panels">
+          <p data-panel="0">تمكين الطالب من اتخاذ قرارات أكاديمية واعية، عبر إرشاد مهني وأدوات عملية تناسب احتياجه.</p>
+          <p data-panel="1" hidden>أن يكون النادي المرجع الأول للإرشاد الأكاديمي الطلابي، وأن يصنع جيلاً من المرشدين الواعين.</p>
+          <p data-panel="2" hidden>الوعي، والدعم لجميع الطلبة، والتطوير المستمر للمهارات، والتميز في كل خطوة من الرحلة.</p>
+        </div>
       </div>
-      <div class="search" data-rv>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-        <input id="q" type="search" placeholder="ابحث: إنذار، حذف مقرر، تحويل..." aria-label="ابحث في الخدمات">
-      </div>
-      <div class="filters" id="svcChips" data-rv></div>
-      <div class="grid g3" id="svcList"></div>
-      <p class="note" id="svcEmpty" hidden>ما لقينا نتائج مطابقة، جرّب كلمة ثانية.</p>
-      <p class="note">أسماء الجهات قد تختلف بين الكليات والفروع. تأكد من اللوائح من الموقع الرسمي للجامعة أو من مرشدك الأكاديمي.</p>
+      <ul class="programs" data-rv>
+        <li><span class="ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><div><b>الإرشاد الأكاديمي</b><span>جلسات فردية للخطة الدراسية والمعدل، بسرية تامة.</span></div></li>
+        <li><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></span><div><b>التطوير والمهارات</b><span>ورش في إدارة الوقت والمذاكرة والاستعداد للاختبارات.</span></div></li>
+        <li><span class="ico"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><div><b>تأهيل المرشدين</b><span>تدريب على حل الحالات مع تغذية راجعة منتظمة.</span></div></li>
+        <li><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span><div><b>الأنشطة والفعاليات</b><span>زيارات ومبادرات وحملات توعوية طوال الفصل.</span></div></li>
+      </ul>
     </div>
   </section>
 
-  <!-- ═══ خارطة الفصل ═══ -->
-  <section class="sec tint" id="road" aria-labelledby="h-road">
+  <!-- ═══ أدوات الطالب ═══ -->
+  <section class="sec tint" id="tools" aria-labelledby="h-tools">
     <div class="wrap">
       <div class="head center" data-rv>
-        <p class="eyebrow">خطة الطالب</p>
-        <h2 id="h-road">خارطة الفصل الدراسي</h2>
-        <p>وش تسوي ومتى، من قبل التسجيل إلى ما بعد النتائج.</p>
+        <p class="eyebrow">أدوات الطالب</p>
+        <h2 id="h-tools">كل اللي تحتاجه في مكان واحد</h2>
       </div>
-      <ol class="road" style="list-style:none;padding:0;margin:0">
-        <li class="step" data-rv><b>قبل التسجيل</b><span>راجع خطتك الدراسية والمتطلبات السابقة، وحدد مقررات بديلة احتياطية.</span></li>
-        <li class="step" data-rv style="transition-delay:60ms"><b>أثناء التسجيل</b><span>وازن بين المقررات الصعبة والخفيفة، وتأكد من خلو جدولك من التعارض.</span></li>
-        <li class="step" data-rv style="transition-delay:120ms"><b>الأسبوعان الأولان</b><span>مدة الحذف والإضافة قصيرة، فراجع مقرراتك وتأكد أنها مناسبة.</span></li>
-        <li class="step" data-rv style="transition-delay:180ms"><b>منتصف الفصل</b><span>قيّم مستواك في كل مقرر، واطلب المساعدة مبكراً إذا تأخرت.</span></li>
-        <li class="step" data-rv style="transition-delay:240ms"><b>قبل الاختبارات</b><span>ضع جدول مراجعة واقعياً، وابتعد عن تأجيل المذاكرة لآخر لحظة.</span></li>
-        <li class="step" data-rv style="transition-delay:300ms"><b>بعد النتائج</b><span>حلّل نتيجتك وعدّل خطتك للفصل القادم مع مرشدك.</span></li>
+      <div class="seg seg-lg" role="tablist" aria-label="أدوات الطالب" data-rv>
+        <button type="button" role="tab" class="on" aria-selected="true" data-tool="services">دليل الخدمات</button>
+        <button type="button" role="tab" aria-selected="false" data-tool="road">خارطة الفصل</button>
+        <button type="button" role="tab" aria-selected="false" data-tool="train">تدرّب كمرشد</button>
+      </div>
+
+      <div class="tool" id="services">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="q" type="search" placeholder="وين أروح؟ اكتب: إنذار، حذف مقرر، تحويل..." aria-label="ابحث في الخدمات">
+        </div>
+        <div class="filters" id="svcChips"></div>
+        <div class="svc-list" id="svcList"></div>
+        <p class="note" id="svcEmpty" hidden>ما لقينا نتائج مطابقة، جرّب كلمة ثانية.</p>
+        <p class="note">أسماء الجهات قد تختلف بين الكليات. تأكد من اللوائح من الموقع الرسمي للجامعة أو من مرشدك.</p>
+      </div>
+
+      <div class="tool" id="road" hidden>
+        <ol class="road">
+        <li class="step"><b>قبل التسجيل</b><span>راجع خطتك الدراسية والمتطلبات السابقة، وحدد مقررات بديلة احتياطية.</span></li>
+        <li class="step"><b>أثناء التسجيل</b><span>وازن بين المقررات الصعبة والخفيفة، وتأكد من خلو جدولك من التعارض.</span></li>
+        <li class="step"><b>الأسبوعان الأولان</b><span>مدة الحذف والإضافة قصيرة، فراجع مقرراتك وتأكد أنها مناسبة.</span></li>
+        <li class="step"><b>منتصف الفصل</b><span>قيّم مستواك في كل مقرر، واطلب المساعدة مبكراً إذا تأخرت.</span></li>
+        <li class="step"><b>قبل الاختبارات</b><span>ضع جدول مراجعة واقعياً، وابتعد عن تأجيل المذاكرة لآخر لحظة.</span></li>
+        <li class="step"><b>بعد النتائج</b><span>حلّل نتيجتك وعدّل خطتك للفصل القادم مع مرشدك.</span></li>
       </ol>
-    </div>
-  </section>
+      </div>
 
-  <!-- ═══ الفريق ═══ -->
-  <section class="sec tint" id="team" aria-labelledby="h-team">
-    <div class="wrap">
-      <div class="head center" data-rv>
-        <p class="eyebrow">الهيكل الإداري</p>
-        <h2 id="h-team">فريق النادي</h2>
-        <p>القيادة في الأعلى، ومنها تتفرع خمس إدارات، ولكل إدارة قائدها ولجانها.</p>
-      </div>
-      <div class="org">
-        <div class="core" data-rv>
-          <div class="lead-col">
-            <div class="lead-card"><small>مشرف النادي</small><b>أ. صالح المحيميد</b></div>
-            <div class="lead-card"><small>نائبة مشرف النادي</small><b>أ. امل الحربي</b></div>
-          </div>
-          <div class="lead-card main" style="display:grid;place-content:center"><small>رئيس النادي</small><b>وليد الأصيقع</b></div>
-          <div class="lead-col">
-            <div class="lead-card" style="height:100%;display:grid;place-content:center"><small>نائبة رئيس النادي</small><b>ريناد الحربي</b></div>
-          </div>
-        </div>
-        <div class="depts">
-          <article class="card dept" data-rv>
-            <div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19c.8-3 3-4.5 6-4.5s5.2 1.5 6 4.5"/><path d="M14 15.5c2.6-.3 4.6.9 5.5 3.5"/></svg></div>
-            <h3>العلاقات العامة والتواصل الخارجي</h3>
-            <div class="ld"><small>قائدة الإدارة</small><b>رسمية العنزي</b></div>
-            <ul><li>قائد لجنة التواصل الخارجي<b>نواف هادي</b></li><li>قائدة لجنة العلاقات العامة<b>ريناز المخلفي</b></li></ul>
-          </article>
-          <article class="card dept" data-rv style="transition-delay:60ms">
-            <div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 12.5l2.2 2.2 4.8-4.8"/></svg></div>
-            <h3>إدارة المشاريع</h3>
-            <div class="ld"><small>قائدة الإدارة</small><b>وسام الشهري</b></div>
-            <ul><li>قائدة لجنة التخطيط<b>نورا الخالدي</b></li><li>قائد لجنة التنفيذ<b>بدر السبيعي</b></li></ul>
-          </article>
-          <article class="card dept" data-rv style="transition-delay:120ms">
-            <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/><circle cx="9.5" cy="12" r="2"/></svg></div>
-            <h3>إدارة الإعلام المرئي</h3>
-            <div class="ld"><small>قائد الإدارة</small><b>راكان الحازمي</b></div>
-            <ul><li>قائدة لجنة التصوير والتغطيات<b>شوق الحناكي</b></li><li>قائدة لجنة التصاميم والمونتاج<b>شموخ القرني</b></li><li>قائدة لجنة كتابة المحتوى<b>سديم المعسري</b></li></ul>
-          </article>
-          <article class="card dept" data-rv style="transition-delay:180ms">
-            <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></div>
-            <h3>إدارة الجودة والتطوير</h3>
-            <div class="ld"><small>قائدة الإدارة</small><b>شروق عبداللطيف</b></div>
-            <ul><li>قائدة لجنة التطوير<b>أفياء الكبير</b></li><li>قائدة لجنة كتابة التقارير<b>رند الشرهان</b></li></ul>
-          </article>
-          <article class="card dept" data-rv style="transition-delay:240ms">
-            <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.9-3.8 3.6-5.8 7-5.8s6.1 2 7 5.8"/><path d="M18.5 4.5v4M16.5 6.5h4"/></svg></div>
-            <h3>إدارة الموارد البشرية</h3>
-            <div class="ld"><small>قائدة الإدارة</small><b>نجود المالكي</b></div>
-            <ul><li>قائدة لجنة القبول والاستقطاب<b>يارا العرفج</b></li><li>قائد لجنة المتابعة والتقييم<b>سلمان بن غلاب</b></li><li>قائدة لجنة التواصل الداخلي<b>منيرة السبيعي</b></li></ul>
-          </article>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══ التدريب ═══ -->
-  <section class="sec" id="train" aria-labelledby="h-train">
-    <div class="wrap">
-      <div class="head" data-rv>
-        <p class="eyebrow">تدريب تفاعلي</p>
-        <h2 id="h-train">تدرّب كمرشد: حل الحالات</h2>
-        <p>جلسة افتراضية بحالات واقعية، تختار فيها الاستجابة الأنسب، ويطلع لك تعليق على كل اختيار.</p>
-      </div>
-      <div class="train">
-        <div class="sim" id="sim" aria-live="polite" data-rv></div>
-        <div data-rv>
-          <h3 style="font-size:1.15rem;margin-bottom:12px">نصائح تصنع جلسة مفيدة</h3>
-          <ul class="tips">
+      <div class="tool" id="train" hidden>
+        <div class="train">
+          <div class="sim" id="sim" aria-live="polite"></div>
+          <div>
+            <h3 class="tips-h">نصائح تصنع جلسة مفيدة</h3>
+            <ul class="tips">
             <li><b>أنصت أولاً</b>دع الطالب يوضح مشكلته كاملة قبل أن تقترح حلاً.</li>
             <li><b>احفظ السرية</b>ما يقوله الطالب لا يُنقل خارج الجلسة إلا عند وجود خطر عليه أو على غيره.</li>
             <li><b>لا تعد بما لا تملك</b>لا تضمن قبولاً أو استثناءً، وأحِل الأمر للجهة صاحبة القرار.</li>
             <li><b>اعرف حدودك</b>الحالات النفسية أو الصحية الجادة تُحال للمختصين فوراً.</li>
             <li><b>ساعد على القرار</b>اعرض الخيارات وعواقبها، واترك للطالب أن يقرر.</li>
           </ul>
+          </div>
         </div>
       </div>
-      <p class="note">التقييم تدريبي، وغرضه أن تفكر بالأسلوب المهني، وليس بديلاً عن التدريب الرسمي.</p>
+    </div>
+  </section>
+
+  <!-- ═══ الفريق ═══ -->
+  <section class="sec" id="team" aria-labelledby="h-team">
+    <div class="wrap">
+      <div class="head center" data-rv>
+        <p class="eyebrow">الهيكل الإداري</p>
+        <h2 id="h-team">فريق النادي</h2>
+      </div>
+      <div class="leaders" data-rv>
+        <div class="leader"><small>مشرف النادي</small><b>أ. صالح المحيميد</b></div>
+        <div class="leader"><small>نائبة مشرف النادي</small><b>أ. امل الحربي</b></div>
+        <div class="leader main"><small>رئيس النادي</small><b>وليد الأصيقع</b></div>
+        <div class="leader"><small>نائبة رئيس النادي</small><b>ريناد الحربي</b></div>
+      </div>
+      <div class="depts2" data-rv>
+          <details class="dept2">
+            <summary><span class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19c.8-3 3-4.5 6-4.5s5.2 1.5 6 4.5"/><path d="M14 15.5c2.6-.3 4.6.9 5.5 3.5"/></svg></span><span class="dt"><b>العلاقات العامة والتواصل الخارجي</b><small>قائدة الإدارة: رسمية العنزي</small></span><span class="cnt">لجنتين</span></summary>
+            <ul><li><span>قائد لجنة التواصل الخارجي</span><b>نواف هادي</b></li><li><span>قائدة لجنة العلاقات العامة</span><b>ريناز المخلفي</b></li></ul>
+          </details>
+          <details class="dept2">
+            <summary><span class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 12.5l2.2 2.2 4.8-4.8"/></svg></span><span class="dt"><b>إدارة المشاريع</b><small>قائدة الإدارة: وسام الشهري</small></span><span class="cnt">لجنتين</span></summary>
+            <ul><li><span>قائدة لجنة التخطيط</span><b>نورا الخالدي</b></li><li><span>قائد لجنة التنفيذ</span><b>بدر السبيعي</b></li></ul>
+          </details>
+          <details class="dept2">
+            <summary><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/><circle cx="9.5" cy="12" r="2"/></svg></span><span class="dt"><b>إدارة الإعلام المرئي</b><small>قائد الإدارة: راكان الحازمي</small></span><span class="cnt">3 لجان</span></summary>
+            <ul><li><span>قائدة لجنة التصوير والتغطيات</span><b>شوق الحناكي</b></li><li><span>قائدة لجنة التصاميم والمونتاج</span><b>شموخ القرني</b></li><li><span>قائدة لجنة كتابة المحتوى</span><b>سديم المعسري</b></li></ul>
+          </details>
+          <details class="dept2">
+            <summary><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span><span class="dt"><b>إدارة الجودة والتطوير</b><small>قائدة الإدارة: شروق عبداللطيف</small></span><span class="cnt">لجنتين</span></summary>
+            <ul><li><span>قائدة لجنة التطوير</span><b>أفياء الكبير</b></li><li><span>قائدة لجنة كتابة التقارير</span><b>رند الشرهان</b></li></ul>
+          </details>
+          <details class="dept2">
+            <summary><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.9-3.8 3.6-5.8 7-5.8s6.1 2 7 5.8"/><path d="M18.5 4.5v4M16.5 6.5h4"/></svg></span><span class="dt"><b>إدارة الموارد البشرية</b><small>قائدة الإدارة: نجود المالكي</small></span><span class="cnt">3 لجان</span></summary>
+            <ul><li><span>قائدة لجنة القبول والاستقطاب</span><b>يارا العرفج</b></li><li><span>قائد لجنة المتابعة والتقييم</span><b>سلمان بن غلاب</b></li><li><span>قائدة لجنة التواصل الداخلي</span><b>منيرة السبيعي</b></li></ul>
+          </details>
+      </div>
     </div>
   </section>
 
@@ -445,21 +364,6 @@
       <div class="faq" id="faq"></div>
     </div>
   </section>
-  <!-- ═══ دعوة ═══ -->
-  <section class="sec" aria-labelledby="h-cta" style="padding-top:0">
-    <div class="wrap">
-      <div class="finale" data-rv>
-        <div class="finale-glow" aria-hidden="true"></div>
-        <p class="eyebrow plain">رحلتك تبدأ من هنا</p>
-        <h2 id="h-cta">جاهز تخلي فصلك الجاي<br><em>أوضح وأسهل؟</em></h2>
-        <p>انضم لمجتمع من الطلاب اللي يرشدون بعض، واحضر فعالياتنا، واجمع ساعاتك التطوعية.</p>
-        <div class="cta" style="justify-content:center">
-          <a class="btn btn-gold" href="#join">انضم للنادي</a>
-          <a class="btn btn-line" href="volunteer-hours.html">ساعاتي التطوعية</a>
-        </div>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer class="foot">
@@ -502,7 +406,7 @@
     <div class="bot-acts">
       <a href="#calendar" data-bot>📅 مواعيد الفصل</a>
       <a href="volunteer-hours.html">⏱️ كم ساعاتي التطوعية؟</a>
-      <a href="#services" data-bot>🧭 وين أروح؟ دليل الخدمات</a>
+      <a href="#tools" data-bot>🧭 وين أروح؟ دليل الخدمات</a>
       <a href="#events" data-bot>📸 فعاليات النادي</a>
       <a href="#faq-sec" data-bot>❓ أسئلة شائعة</a>
       <a href="#join" data-bot>✨ أبغى أنضم للنادي</a>

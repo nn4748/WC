@@ -129,7 +129,16 @@ const json = (status, body) => ({
 
 exports.handler = async event => {
   if (!process.env.MEMBERS_SHEET_ID || !process.env.HOURS_SHEET_ID) return json(503, { error: "not_configured" });
-  const id = digits(event.queryStringParameters && event.queryStringParameters.id);
+  const q = event.queryStringParameters || {};
+  if (q.stats) {
+    // أرقام مجمّعة فقط، بدون أي بيانات شخصية
+    try {
+      const recs = Object.values(await load()).filter(r => r.tasks > 0);
+      const min = recs.reduce((a, r) => a + r.min, 0);
+      return { ...json(200, { volunteers: recs.length, hours: Math.round(min / 60), tasks: recs.reduce((a, r) => a + r.tasks, 0) }), headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" } };
+    } catch (e) { console.error(e); return json(502, { error: "sheet_error" }); }
+  }
+  const id = digits(q.id);
   if (id.length < 5) return json(400, { error: "bad_id" });
   try {
     const rec = (await load())[id];
