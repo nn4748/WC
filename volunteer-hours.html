@@ -54,6 +54,8 @@ input:focus{outline:2px solid var(--ac);outline-offset:1px}
 .res .num{font-size:3rem;font-weight:800;color:var(--ac2);line-height:1.2;margin:6px 0}
 .res .unit{color:var(--mu);margin:0}
 .note{color:var(--mu);font-size:.88rem;margin-top:18px}
+.cr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.credit{text-align:center;color:var(--mu);font-size:.82rem;padding:0 16px 24px}
 [hidden]{display:none!important}
 @media (max-width:420px){.row{flex-direction:column}.btn{width:100%}}
 </style>
@@ -88,21 +90,10 @@ input:focus{outline:2px solid var(--ac);outline-offset:1px}
 
   <p class="note">الساعات تتحدث بعد اعتمادها من إدارة الموارد البشرية. إذا عندك ملاحظة على ساعاتك تواصل معنا على advisingclub.imamu@gmail.com</p>
 </main>
+<footer class="credit"><span class="cr">By وليد الأصيقع</span> · <span class="cr">Developed by نور العيسى</span></footer>
 
 <script>
 (function(){
-  /* رابط شيت الساعات بصيغة CSV
-     (الشيت لازم يكون مشارك: أي شخص لديه الرابط يقدر يشوف)
-     الشكل: https://docs.google.com/spreadsheets/d/<ID>/export?format=csv&gid=<GID> */
-  const SHEET_CSV_URL = "";
-
-  /* الأعمدة تنعرف تلقائياً من عناوين الصف الأول */
-  const COLS = {
-    id:    /الرقم\s*الجامعي|رقم\s*جامعي|^id$/i,
-    name:  /الاسم|اسم/i,
-    hours: /الساعات|ساعات|hours/i
-  };
-
   const $ = s => document.querySelector(s);
   const form = $("#f"), input = $("#uid"), btn = $("#go"), err = $("#err"), res = $("#res");
 
@@ -113,22 +104,6 @@ input:focus{outline:2px solid var(--ac);outline-offset:1px}
     $('[data-logo="n"]').hidden = !mq.matches;
   };
   syncLogo(); mq.addEventListener("change", syncLogo);
-
-  function parseCSV(text){
-    const rows = []; let row = [], val = "", q = false;
-    for (let i = 0; i < text.length; i++){
-      const c = text[i], n = text[i + 1];
-      if (c === '"' && q && n === '"'){ val += '"'; i++; }
-      else if (c === '"'){ q = !q; }
-      else if (c === "," && !q){ row.push(val); val = ""; }
-      else if ((c === "\n" || c === "\r") && !q){
-        if (c === "\r" && n === "\n") i++;
-        row.push(val); rows.push(row); row = []; val = "";
-      } else val += c;
-    }
-    if (val !== "" || row.length){ row.push(val); rows.push(row); }
-    return rows;
-  }
 
   const digits = s => (s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d]/g, "");
 
@@ -141,24 +116,13 @@ input:focus{outline:2px solid var(--ac);outline-offset:1px}
     return { h, m };
   }
 
-  async function load(){
-    const r = await fetch(SHEET_CSV_URL + (SHEET_CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now());
+  async function lookup(id){
+    const r = await fetch("/api/hours?id=" + encodeURIComponent(id));
+    if (r.status === 404) return { found: false };
+    if (r.status === 503) return { soon: true };
     if (!r.ok) throw new Error(r.status);
-    const rows = parseCSV(await r.text());
-    const hi = rows.findIndex(r => r.some(c => COLS.id.test(c.trim())));
-    if (hi < 0) throw new Error("no header");
-    const head = rows[hi].map(c => c.trim());
-    const col = k => head.findIndex(c => COLS[k].test(c));
-    const ci = col("id"), cn = col("name"), ch = col("hours");
-    const map = {};
-    rows.slice(hi + 1).forEach(r => {
-      const id = digits(r[ci]);
-      if (id) map[id] = { name: (r[cn] || "").trim(), hours: (r[ch] || "").trim() };
-    });
-    return map;
+    return r.json();
   }
-
-  let data = SHEET_CSV_URL ? load().catch(e => { console.error(e); return null; }) : Promise.resolve(null);
 
   const fail = t => { err.textContent = t; err.hidden = false; res.hidden = true; };
 
@@ -167,15 +131,16 @@ input:focus{outline:2px solid var(--ac);outline-offset:1px}
     err.hidden = true;
     const id = digits(input.value);
     if (id.length < 5) return fail("اكتب رقمك الجامعي كامل.");
-    if (!SHEET_CSV_URL) return fail("خدمة الاستعلام بتكون متاحة قريباً.");
     btn.disabled = true; btn.textContent = "جارِ البحث…";
-    const map = await data;
+    let rec;
+    try { rec = await lookup(id); }
+    catch (e2) { rec = null; }
     btn.disabled = false; btn.textContent = "استعلام";
-    if (!map){ data = load().catch(() => null); return fail("تعذّر تحميل البيانات، جرّب بعد شوي."); }
-    const rec = map[id];
-    if (!rec) return fail("ما لقينا هذا الرقم الجامعي، تأكد من كتابته صح.");
+    if (!rec) return fail("تعذّر تحميل البيانات، جرّب بعد شوي.");
+    if (rec.soon) return fail("خدمة الاستعلام بتكون متاحة قريباً.");
+    if (!rec.found) return fail("ما لقينا هذا الرقم الجامعي، تأكد من كتابته صح.");
     const f = formatHours(rec.hours);
-    $("#hi").textContent = "هلا " + (rec.name || "") ;
+    $("#hi").textContent = "هلا " + (rec.name || "");
     $("#num").textContent = f.h;
     $("#unit").textContent = (f.h >= 3 && f.h <= 10 ? "ساعات" : "ساعة") + (f.m ? " و" + f.m + " دقيقة" : "") + " تطوعية";
     res.hidden = false;

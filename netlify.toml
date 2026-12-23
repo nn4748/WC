@@ -1,7 +1,8 @@
-# موقع ثابت (ملف HTML واحد) — لا يحتاج أمر بناء
+# موقع ثابت — لا يحتاج أمر بناء
 [build]
   publish = "."
   command = ""
+  functions = "netlify/functions"
 
 [[headers]]
   for = "/*"
@@ -15,8 +16,8 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
-# أي رابط غير موجود يرجع للصفحة الرئيسية
+# الاستعلام عن الساعات التطوعية
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
+  from = "/api/hours"
+  to = "/.netlify/functions/hours"
   status = 200
