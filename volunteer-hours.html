@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الساعات التطوعية | نادي الإرشاد الأكاديمي</title>
+<meta name="description" content="اكتب رقمك الجامعي واعرف عدد ساعاتك التطوعية في نادي الإرشاد الأكاديمي.">
+<meta property="og:title" content="الساعات التطوعية | نادي الإرشاد الأكاديمي">
+<meta property="og:description" content="اكتب رقمك الجامعي واعرف عدد ساعاتك التطوعية.">
+<meta property="og:image" content="https://advisingclubimamu.netlify.app/assets/og.jpg">
+<meta name="theme-color" content="#020C25">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#020C25;--bg2:#06163a;--sf:#0a2249;--tx:#ffffff;--mu:#b4c0d3;--bd:#1f3760;
+  --ac:#e6c790;--onac:#020c25;--ac2:#e6c790;--soft:rgba(230,199,144,.12);--err:#ff9b9b;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --bg:#fff9ef;--bg2:#f3f6fb;--sf:#ffffff;--tx:#020c25;--mu:#4a5870;--bd:#d7dfea;
+    --ac:#0d2d54;--onac:#ffffff;--ac2:#8a6420;--soft:#f6ecd9;--err:#b42318;color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#fff9ef;--bg2:#f3f6fb;--sf:#ffffff;--tx:#020c25;--mu:#4a5870;--bd:#d7dfea;
+  --ac:#0d2d54;--onac:#ffffff;--ac2:#8a6420;--soft:#f6ecd9;--err:#b42318;color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font-family:"Cairo",Tahoma,sans-serif;line-height:1.8;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;width:100%;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px))}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand img{width:46px;height:auto}
+.brand b{font-size:1.05rem}
+.back{text-decoration:none;color:var(--tx);border:1px solid var(--bd);border-radius:999px;padding:6px 16px;font-size:.92rem;white-space:nowrap}
+.back:hover{border-color:var(--ac2);color:var(--ac2)}
+main{flex:1;max-width:640px;width:100%;margin:0 auto;padding:12px 16px 48px}
+h1{font-size:clamp(1.6rem,5vw,2.1rem);font-weight:800;margin:24px 0 6px;line-height:1.35}
+.lead{color:var(--mu);margin:0 0 24px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:22px;padding:24px}
+label{display:block;font-weight:700;margin-bottom:8px}
+.row{display:flex;gap:10px}
+input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;font-size:1.05rem;letter-spacing:.06em;direction:ltr;text-align:right}
+input:focus{outline:2px solid var(--ac);outline-offset:1px}
+.btn{background:var(--ac);color:var(--onac);border:0;border-radius:14px;padding:12px 22px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.6;cursor:wait}
+.msg{margin-top:14px;font-size:.95rem}
+.msg.err{color:var(--err)}
+.res{margin-top:20px;border-top:1px dashed var(--bd);padding-top:20px;text-align:center}
+.res .hi{color:var(--mu);margin:0}
+.res .num{font-size:3rem;font-weight:800;color:var(--ac2);line-height:1.2;margin:6px 0}
+.res .unit{color:var(--mu);margin:0}
+.note{color:var(--mu);font-size:.88rem;margin-top:18px}
+[hidden]{display:none!important}
+@media (max-width:420px){.row{flex-direction:column}.btn{width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">
+    <img src="assets/logo-w.webp" alt="" data-logo="w">
+    <img src="assets/logo-n.webp" alt="" data-logo="n" hidden>
+    <b>نادي الإرشاد الأكاديمي</b>
+  </a>
+  <a class="back" href="index.html">الرئيسية</a>
+</header>
+
+<main>
+  <h1>الاستعلام عن الساعات التطوعية</h1>
+  <p class="lead">اكتب رقمك الجامعي واعرف عدد ساعاتك التطوعية في النادي.</p>
+
+  <form class="card" id="f" novalidate>
+    <label for="uid">الرقم الجامعي</label>
+    <div class="row">
+      <input id="uid" inputmode="numeric" autocomplete="off" placeholder="مثال: 445012345" required>
+      <button class="btn" id="go" type="submit">استعلام</button>
+    </div>
+    <p class="msg err" id="err" role="alert" hidden></p>
+    <div class="res" id="res" aria-live="polite" hidden>
+      <p class="hi" id="hi"></p>
+      <p class="num" id="num"></p>
+      <p class="unit" id="unit">عدد ساعاتك التطوعية</p>
+    </div>
+  </form>
+
+  <p class="note">الساعات تتحدث بعد اعتمادها من إدارة الموارد البشرية. إذا عندك ملاحظة على ساعاتك تواصل معنا على advisingclub.imamu@gmail.com</p>
+</main>
+
+<script>
+(function(){
+  /* رابط شيت الساعات بصيغة CSV
+     (الشيت لازم يكون مشارك: أي شخص لديه الرابط يقدر يشوف)
+     الشكل: https://docs.google.com/spreadsheets/d/<ID>/export?format=csv&gid=<GID> */
+  const SHEET_CSV_URL = "";
+
+  /* الأعمدة تنعرف تلقائياً من عناوين الصف الأول */
+  const COLS = {
+    id:    /الرقم\s*الجامعي|رقم\s*جامعي|^id$/i,
+    name:  /الاسم|اسم/i,
+    hours: /الساعات|ساعات|hours/i
+  };
+
+  const $ = s => document.querySelector(s);
+  const form = $("#f"), input = $("#uid"), btn = $("#go"), err = $("#err"), res = $("#res");
+
+  /* الشعار يتبع وضع الجهاز */
+  const mq = matchMedia("(prefers-color-scheme: light)");
+  const syncLogo = () => {
+    $('[data-logo="w"]').hidden = mq.matches;
+    $('[data-logo="n"]').hidden = !mq.matches;
+  };
+  syncLogo(); mq.addEventListener("change", syncLogo);
+
+  function parseCSV(text){
+    const rows = []; let row = [], val = "", q = false;
+    for (let i = 0; i < text.length; i++){
+      const c = text[i], n = text[i + 1];
+      if (c === '"' && q && n === '"'){ val += '"'; i++; }
+      else if (c === '"'){ q = !q; }
+      else if (c === "," && !q){ row.push(val); val = ""; }
+      else if ((c === "\n" || c === "\r") && !q){
+        if (c === "\r" && n === "\n") i++;
+        row.push(val); rows.push(row); row = []; val = "";
+      } else val += c;
+    }
+    if (val !== "" || row.length){ row.push(val); rows.push(row); }
+    return rows;
+  }
+
+  const digits = s => (s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d]/g, "");
+
+  /* يقبل: 12 أو 12.5 أو 12:30 أو 12:30:00 */
+  function formatHours(raw){
+    raw = (raw || "").trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    let h = 0, m = 0;
+    if (raw.includes(":")){ const p = raw.split(":").map(Number); h = p[0] || 0; m = p[1] || 0; }
+    else { const x = parseFloat(raw) || 0; h = Math.floor(x); m = Math.round((x - h) * 60); }
+    return { h, m };
+  }
+
+  async function load(){
+    const r = await fetch(SHEET_CSV_URL + (SHEET_CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now());
+    if (!r.ok) throw new Error(r.status);
+    const rows = parseCSV(await r.text());
+    const hi = rows.findIndex(r => r.some(c => COLS.id.test(c.trim())));
+    if (hi < 0) throw new Error("no header");
+    const head = rows[hi].map(c => c.trim());
+    const col = k => head.findIndex(c => COLS[k].test(c));
+    const ci = col("id"), cn = col("name"), ch = col("hours");
+    const map = {};
+    rows.slice(hi + 1).forEach(r => {
+      const id = digits(r[ci]);
+      if (id) map[id] = { name: (r[cn] || "").trim(), hours: (r[ch] || "").trim() };
+    });
+    return map;
+  }
+
+  let data = SHEET_CSV_URL ? load().catch(e => { console.error(e); return null; }) : Promise.resolve(null);
+
+  const fail = t => { err.textContent = t; err.hidden = false; res.hidden = true; };
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    err.hidden = true;
+    const id = digits(input.value);
+    if (id.length < 5) return fail("اكتب رقمك الجامعي كامل.");
+    if (!SHEET_CSV_URL) return fail("خدمة الاستعلام بتكون متاحة قريباً.");
+    btn.disabled = true; btn.textContent = "جارِ البحث…";
+    const map = await data;
+    btn.disabled = false; btn.textContent = "استعلام";
+    if (!map){ data = load().catch(() => null); return fail("تعذّر تحميل البيانات، جرّب بعد شوي."); }
+    const rec = map[id];
+    if (!rec) return fail("ما لقينا هذا الرقم الجامعي، تأكد من كتابته صح.");
+    const f = formatHours(rec.hours);
+    $("#hi").textContent = "هلا " + (rec.name || "") ;
+    $("#num").textContent = f.h;
+    $("#unit").textContent = (f.h >= 3 && f.h <= 10 ? "ساعات" : "ساعة") + (f.m ? " و" + f.m + " دقيقة" : "") + " تطوعية";
+    res.hidden = false;
+  });
+})();
+</script>
+</body>
+</html>
