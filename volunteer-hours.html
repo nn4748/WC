@@ -3,118 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>الساعات التطوعية | نادي الإرشاد الأكاديمي</title>
+<title>ساعاتي التطوعية · نادي الإرشاد الأكاديمي</title>
 <meta name="description" content="اكتب رقمك الجامعي واعرف عدد ساعاتك التطوعية في نادي الإرشاد الأكاديمي.">
-<meta property="og:title" content="الساعات التطوعية | نادي الإرشاد الأكاديمي">
-<meta property="og:description" content="اكتب رقمك الجامعي واعرف عدد ساعاتك التطوعية.">
+<meta property="og:title" content="ساعاتي التطوعية · نادي الإرشاد الأكاديمي">
 <meta property="og:image" content="https://advisingclubimamu.netlify.app/assets/og.jpg">
 <meta name="theme-color" content="#020C25">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{
-  --bg:#020C25;--bg2:#06163a;--sf:#0a2249;--tx:#ffffff;--mu:#b4c0d3;--bd:#1f3760;
-  --ac:#e6c790;--onac:#020c25;--ac2:#e6c790;--soft:rgba(230,199,144,.12);--err:#ff9b9b;
-  color-scheme:dark;
-}
-@media (prefers-color-scheme:light){
-  :root:not([data-theme="dark"]){
-    --bg:#fff9ef;--bg2:#f3f6fb;--sf:#ffffff;--tx:#020c25;--mu:#4a5870;--bd:#d7dfea;
-    --ac:#0d2d54;--onac:#ffffff;--ac2:#8a6420;--soft:#f6ecd9;--err:#b42318;color-scheme:light;
-  }
-}
-:root[data-theme="light"]{
-  --bg:#fff9ef;--bg2:#f3f6fb;--sf:#ffffff;--tx:#020c25;--mu:#4a5870;--bd:#d7dfea;
-  --ac:#0d2d54;--onac:#ffffff;--ac2:#8a6420;--soft:#f6ecd9;--err:#b42318;color-scheme:light;
-}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font-family:"Cairo",Tahoma,sans-serif;line-height:1.8;display:flex;flex-direction:column}
-button,input{font:inherit;color:inherit}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;width:100%;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px))}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
-.brand img{width:46px;height:auto}
-.brand b{font-size:1.05rem}
-.back{text-decoration:none;color:var(--tx);border:1px solid var(--bd);border-radius:999px;padding:6px 16px;font-size:.92rem;white-space:nowrap}
-.back:hover{border-color:var(--ac2);color:var(--ac2)}
-main{flex:1;max-width:640px;width:100%;margin:0 auto;padding:12px 16px 48px}
-h1{font-size:clamp(1.6rem,5vw,2.1rem);font-weight:800;margin:24px 0 6px;line-height:1.35}
-.lead{color:var(--mu);margin:0 0 24px}
-.card{background:var(--sf);border:1px solid var(--bd);border-radius:22px;padding:24px}
-label{display:block;font-weight:700;margin-bottom:8px}
-.row{display:flex;gap:10px}
-input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;font-size:1.05rem;letter-spacing:.06em;direction:ltr;text-align:right}
-input:focus{outline:2px solid var(--ac);outline-offset:1px}
-.btn{background:var(--ac);color:var(--onac);border:0;border-radius:14px;padding:12px 22px;font-weight:700;cursor:pointer;white-space:nowrap}
-.btn:disabled{opacity:.6;cursor:wait}
-.msg{margin-top:14px;font-size:.95rem}
-.msg.err{color:var(--err)}
-.res{margin-top:20px;border-top:1px dashed var(--bd);padding-top:20px;text-align:center}
-.res .hi{color:var(--mu);margin:0}
-.res .num{font-size:3rem;font-weight:800;color:var(--ac2);line-height:1.2;margin:6px 0}
-.res .unit{color:var(--mu);margin:0}
-.note{color:var(--mu);font-size:.88rem;margin-top:18px}
-.cr{direction:ltr;unicode-bidi:isolate;display:inline-block}
-.credit{text-align:center;color:var(--mu);font-size:.82rem;padding:0 16px 24px}
-[hidden]{display:none!important}
-@media (max-width:420px){.row{flex-direction:column}.btn{width:100%}}
+  body{min-height:100svh;display:flex;flex-direction:column}
+  .vh{flex:1;position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;margin-top:-72px;padding:112px 0 64px}
+  .vh-in{width:min(560px,100%);text-align:center}
+  .vh h1{font-size:clamp(1.9rem,6vw,2.8rem)}
+  .vh .lead{color:var(--mu);margin:10px auto 26px;max-width:42ch}
+  .box{background:var(--glass);border:1px solid var(--bd2);border-radius:calc(var(--r) + 4px);padding:clamp(18px,4vw,28px);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--shadow);text-align:start}
+  .box label{font-weight:700;font-size:.92rem;display:block;margin-bottom:8px}
+  .field{display:flex;gap:8px;background:var(--bg);border:1px solid var(--bd2);border-radius:999px;padding:6px;transition:border-color .2s,box-shadow .2s}
+  .field:focus-within{border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 15%,transparent)}
+  .field input{flex:1;min-width:0;border:0;background:transparent;padding:8px 14px;font-size:1.15rem;letter-spacing:.06em;outline:none;direction:ltr;text-align:right}
+  .field input::placeholder{letter-spacing:0;color:var(--mu2)}
+  .box .msg{margin-top:14px}
+  .res{margin-top:22px;text-align:center;animation:pop .6s var(--ease)}
+  @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+  .res .hi{font-size:1.2rem;font-weight:700}
+  .ringbox{position:relative;width:200px;height:200px;margin:14px auto 6px}
+  .ringbox svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ringbox circle{fill:none;stroke-width:12}
+  .ringbox .trk{stroke:var(--bg3)}
+  .ringbox .val{stroke:url(#g);stroke-linecap:round;stroke-dasharray:540;stroke-dashoffset:540;transition:stroke-dashoffset 1.6s var(--ease)}
+  .ringbox .mid{position:absolute;inset:0;display:grid;place-content:center;line-height:1.1}
+  .ringbox b{font-size:3.6rem;color:var(--gold);font-variant-numeric:tabular-nums}
+  .ringbox small{color:var(--mu);font-weight:600}
+  .res .unit{font-weight:700;font-size:1.05rem}
+  .res .sub{color:var(--mu);font-size:.9rem;margin-top:4px}
+  .badge{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:.88rem;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold)}
+  .vh .note{text-align:center;margin-top:22px}
+  .mini-foot{padding:18px 0 26px;text-align:center;font-size:.82rem;color:var(--mu2);border-top:1px solid var(--bd)}
+  @media (max-width:640px){.vh{margin-top:-64px;padding-top:96px}}
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="index.html">
-    <img src="assets/logo-w.webp" alt="" data-logo="w">
-    <img src="assets/logo-n.webp" alt="" data-logo="n" hidden>
-    <b>نادي الإرشاد الأكاديمي</b>
-  </a>
-  <a class="back" href="index.html">الرئيسية</a>
+  <div class="wrap bar">
+    <a class="brand" href="index.html" aria-label="نادي الإرشاد الأكاديمي، الرئيسية">
+      <img class="logo-dark" src="assets/logo-w.webp" alt="" width="42" height="40">
+      <img class="logo-light" src="assets/logo-n.webp" alt="" width="42" height="40">
+      <span><b>نادي الإرشاد الأكاديمي</b><small>نرشدك.. لتحقق طموحك</small></span>
+    </a>
+    <div class="bar-actions" style="margin-inline-start:auto">
+      <a class="btn btn-line btn-sm" href="index.html">الرئيسية</a>
+      <button class="icon-btn" type="button" data-theme-btn aria-label="تبديل الوضع الفاتح والداكن">
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
 </header>
 
-<main>
-  <h1>الاستعلام عن الساعات التطوعية</h1>
-  <p class="lead">اكتب رقمك الجامعي واعرف عدد ساعاتك التطوعية في النادي.</p>
+<main class="vh">
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="pattern" aria-hidden="true"></div>
+  <div class="wrap vh-in">
+    <p class="kicker"><i></i>نظام الساعات التطوعية</p>
+    <h1>كم ساعة تطوعية عندك؟</h1>
+    <p class="lead">اكتب رقمك الجامعي ويطلع لك مجموع ساعاتك المسجّلة في النادي.</p>
 
-  <form class="card" id="f" novalidate>
-    <label for="uid">الرقم الجامعي</label>
-    <div class="row">
-      <input id="uid" inputmode="numeric" autocomplete="off" placeholder="مثال: 445012345" required>
-      <button class="btn" id="go" type="submit">استعلام</button>
-    </div>
-    <p class="msg err" id="err" role="alert" hidden></p>
-    <div class="res" id="res" aria-live="polite" hidden>
-      <p class="hi" id="hi"></p>
-      <p class="num" id="num"></p>
-      <p class="unit" id="unit">عدد ساعاتك التطوعية</p>
-    </div>
-  </form>
+    <form class="box" id="f" novalidate>
+      <label for="uid">الرقم الجامعي</label>
+      <div class="field">
+        <input id="uid" inputmode="numeric" autocomplete="off" placeholder="مثال: 445012345" required>
+        <button class="btn btn-gold" id="go" type="submit">استعلام</button>
+      </div>
+      <p class="msg bad" id="err" role="alert" hidden></p>
+      <div class="res" id="res" aria-live="polite" hidden>
+        <p class="hi" id="hi"></p>
+        <div class="ringbox" aria-hidden="true">
+          <svg viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#f6e3bb"/><stop offset="1" stop-color="#c9a35f"/></linearGradient></defs>
+            <circle class="trk" cx="100" cy="100" r="86"/><circle class="val" id="ring" cx="100" cy="100" r="86"/></svg>
+          <div class="mid"><b id="num">0</b><small id="numU">ساعة</small></div>
+        </div>
+        <p class="unit" id="unit"></p>
+        <p class="sub" id="sub"></p>
+        <span class="badge" id="badge" hidden></span>
+      </div>
+    </form>
 
-  <p class="note">الساعات تتحدث بعد اعتمادها من إدارة الموارد البشرية. إذا عندك ملاحظة على ساعاتك تواصل معنا على advisingclub.imamu@gmail.com</p>
+    <p class="note">الساعات تُحسب من المهام المسجّلة في نموذج الساعات. إذا عندك ملاحظة على ساعاتك تواصل معنا على advisingclub.imamu@gmail.com</p>
+  </div>
 </main>
-<footer class="credit"><span class="cr">By وليد الأصيقع</span> · <span class="cr">Developed by Noura Alissa</span></footer>
+
+<footer class="mini-foot"><span class="cr">By وليد الأصيقع</span> · <span class="cr">Developed by Noura Alissa</span></footer>
 
 <script>
 (function(){
   const $ = s => document.querySelector(s);
+  const root = document.documentElement;
   const form = $("#f"), input = $("#uid"), btn = $("#go"), err = $("#err"), res = $("#res");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* الشعار يتبع وضع الجهاز */
-  const mq = matchMedia("(prefers-color-scheme: light)");
-  const syncLogo = () => {
-    $('[data-logo="w"]').hidden = mq.matches;
-    $('[data-logo="n"]').hidden = !mq.matches;
-  };
-  syncLogo(); mq.addEventListener("change", syncLogo);
+  $("[data-theme-btn]").addEventListener("click", () => {
+    const dark = root.dataset.theme === "dark" || (root.dataset.theme !== "light" && !matchMedia("(prefers-color-scheme: light)").matches);
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+  });
+  addEventListener("scroll", () => $(".top").classList.toggle("stuck", scrollY > 10), { passive: true });
 
   const digits = s => (s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d]/g, "");
 
   /* يقبل: 12 أو 12.5 أو 12:30 أو 12:30:00 */
   function formatHours(raw){
-    raw = (raw || "").trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    raw = String(raw || "").trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
     let h = 0, m = 0;
     if (raw.includes(":")){ const p = raw.split(":").map(Number); h = p[0] || 0; m = p[1] || 0; }
     else { const x = parseFloat(raw) || 0; h = Math.floor(x); m = Math.round((x - h) * 60); }
     return { h, m };
   }
+  const hoursWord = h => h === 1 ? "ساعة" : h === 2 ? "ساعتين" : (h >= 3 && h <= 10) ? "ساعات" : "ساعة";
+  const tasksWord = n => n === 1 ? "مهمة وحدة" : n === 2 ? "مهمتين" : (n >= 3 && n <= 10) ? n + " مهام" : n + " مهمة";
 
   async function lookup(id){
     const r = await fetch("/api/hours?id=" + encodeURIComponent(id));
@@ -126,6 +136,13 @@ input:focus{outline:2px solid var(--ac);outline-offset:1px}
 
   const fail = t => { err.textContent = t; err.hidden = false; res.hidden = true; };
 
+  function count(el, to){
+    if (reduce || to === 0) { el.textContent = to; return; }
+    const t0 = performance.now(), dur = 1400;
+    const tick = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+
   form.addEventListener("submit", async e => {
     e.preventDefault();
     err.hidden = true;
@@ -133,17 +150,27 @@ input:focus{outline:2px solid var(--ac);outline-offset:1px}
     if (id.length < 5) return fail("اكتب رقمك الجامعي كامل.");
     btn.disabled = true; btn.textContent = "جارِ البحث…";
     let rec;
-    try { rec = await lookup(id); }
-    catch (e2) { rec = null; }
+    try { rec = await lookup(id); } catch (e2) { rec = null; }
     btn.disabled = false; btn.textContent = "استعلام";
     if (!rec) return fail("تعذّر تحميل البيانات، جرّب بعد شوي.");
     if (rec.soon) return fail("خدمة الاستعلام بتكون متاحة قريباً.");
     if (!rec.found) return fail("ما لقينا هذا الرقم الجامعي، تأكد من كتابته صح.");
-    const f = formatHours(rec.hours);
-    $("#hi").textContent = "هلا " + (rec.name || "");
-    $("#num").textContent = f.h;
-    $("#unit").textContent = (f.h >= 3 && f.h <= 10 ? "ساعات" : "ساعة") + (f.m ? " و" + f.m + " دقيقة" : "") + " تطوعية";
+
+    const f = formatHours(rec.hours), tasks = +rec.tasks || 0;
+    $("#hi").textContent = "هلا " + (rec.name || "") + " 👋";
+    $("#numU").textContent = hoursWord(f.h);
+    $("#unit").textContent = f.h || f.m ? (f.h ? f.h + " " + hoursWord(f.h) : "") + (f.m ? (f.h ? " و" : "") + f.m + " دقيقة" : "") + " تطوعية" : "ما عندك ساعات مسجّلة للحين";
+    $("#sub").textContent = tasks ? "من " + tasksWord(tasks) + " سجّلتها في النادي" : "سجّل مهامك في نموذج الساعات وبتطلع لك هنا";
+    const badge = $("#badge");
+    const lvl = f.h >= 40 ? "🏆 عطاء استثنائي" : f.h >= 20 ? "⭐ متطوع مميز" : f.h >= 10 ? "✨ بداية قوية" : "";
+    badge.textContent = lvl; badge.hidden = !lvl;
     res.hidden = false;
+    res.style.animation = "none"; void res.offsetWidth; res.style.animation = "";
+    const ring = $("#ring");
+    ring.style.transition = "none"; ring.style.strokeDashoffset = 540; ring.getBoundingClientRect(); ring.style.transition = "";
+    // الحلقة تكتمل عند 40 ساعة
+    requestAnimationFrame(() => { ring.style.strokeDashoffset = 540 - 540 * Math.min(1, (f.h + f.m / 60) / 40); });
+    count($("#num"), f.h);
   });
 })();
 </script>
