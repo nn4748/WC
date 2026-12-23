@@ -683,3 +683,20 @@ form .consent input{flex:none;width:18px;height:18px;margin-top:4px;accent-color
 }
 /* آخر إدارة لحالها في الصف: تتوسط بنفس عرض الباقي */
 @media (min-width:861px){.depts2 > .dept2:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 6px);justify-self:center}}
+
+/* حاسبة المعدل: تبويبات + المعدل المستهدف */
+.gpa-seg{display:flex;width:100%;margin-top:12px}
+.gpa-seg button{flex:1;padding:7px 10px;font-size:.82rem}
+.gpa-goal{display:grid;gap:8px}
+.gg{padding:14px;border-radius:14px;background:var(--bg3);text-align:center}
+.gg small{display:block;font-size:.74rem;font-weight:600;color:var(--mu)}
+.gg b{display:block;font-family:var(--f-head);font-weight:600;font-size:2rem;line-height:1.2}
+.gg p{margin-top:4px;font-size:.82rem;line-height:1.7;color:var(--mu)}
+.gg.ok b{color:var(--c-holiday)}
+.gg.mid b{color:var(--gold)}
+.gg.hard b{color:var(--c-exam)}
+.gg.hint{font-size:.84rem;line-height:1.8;color:var(--mu)}
+.gg.hint b{display:inline;font-family:inherit;font-size:inherit;font-weight:600;color:var(--tx)}
+.gg-range{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:12px;border:1px dashed var(--bd2);font-size:.78rem;color:var(--mu)}
+.gg-range b{font-weight:600;color:var(--tx)}
+.gg [dir="ltr"]{display:inline-block;direction:ltr;unicode-bidi:isolate}

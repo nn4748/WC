@@ -571,11 +571,16 @@
     <div id="botGpa" class="gpa" hidden>
       <button class="gpa-back" id="gpaBack" type="button">→ رجوع</button>
       <h3>حاسبة المعدل</h3>
-      <p class="gpa-sub">على نظام الجامعة من 5. أضف موادك ويطلع لك المعدل مباشرة.</p>
+      <p class="gpa-sub">على نظام الجامعة من 5: احسب معدلك الفصلي والتراكمي، أو اعرف وش تحتاج توصل لمعدلك المستهدف.</p>
+      <div class="seg gpa-seg" role="tablist" aria-label="نوع الحساب">
+        <button type="button" role="tab" class="on" aria-selected="true" data-gtab="calc">معدلي</button>
+        <button type="button" role="tab" aria-selected="false" data-gtab="goal">المعدل المستهدف 🎯</button>
+      </div>
       <div class="gpa-prev">
         <label>معدلك التراكمي الحالي<input id="gpaPrev" inputmode="decimal" placeholder="اختياري، مثال: 4.20"></label>
         <label>ساعاتك المجتازة<input id="gpaPrevH" inputmode="numeric" placeholder="اختياري، مثال: 60"></label>
       </div>
+      <div id="gpaCalc">
       <div class="gpa-head"><span>المادة</span><span>الساعات</span><span>التقدير</span><span></span></div>
       <div class="gpa-rows" id="gpaRows"></div>
       <div class="gpa-tools">
@@ -586,6 +591,14 @@
         <div><small>المعدل الفصلي</small><b id="gpaTerm">—</b></div>
         <div><small>المعدل التراكمي</small><b id="gpaCum">—</b></div>
         <p id="gpaLabel"></p>
+      </div>
+      </div>
+      <div id="gpaGoal" hidden>
+        <div class="gpa-prev">
+          <label>المعدل اللي تبي توصله<input id="gpaTarget" inputmode="decimal" placeholder="مثال: 4.50"></label>
+          <label>ساعات هذا الفصل<input id="gpaGoalH" inputmode="numeric" placeholder="مثال: 15"></label>
+        </div>
+        <div class="gpa-goal" id="gpaGoalOut" aria-live="polite"></div>
       </div>
     </div>
   </div>

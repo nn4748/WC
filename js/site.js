@@ -546,8 +546,52 @@
     $("#gpaPrev").addEventListener("input", e => { st.prev = e.target.value; calc(); });
     $("#gpaPrevH").addEventListener("input", e => { st.prevH = e.target.value; calc(); });
     $("#gpaAdd").addEventListener("click", () => { st.rows.push({ n: "", h: 3, g: "" }); renderRows(); calc(); rowsBox.lastElementChild.querySelector("input").focus(); });
-    $("#gpaClear").addEventListener("click", () => { st = { prev: "", prevH: "", rows: [{ n: "", h: 3, g: "" }, { n: "", h: 3, g: "" }, { n: "", h: 3, g: "" }] }; $("#gpaPrev").value = ""; $("#gpaPrevH").value = ""; renderRows(); calc(); });
+    $("#gpaClear").addEventListener("click", () => { st = { target: st.target, goalH: st.goalH, prev: "", prevH: "", rows: [{ n: "", h: 3, g: "" }, { n: "", h: 3, g: "" }, { n: "", h: 3, g: "" }] }; $("#gpaPrev").value = ""; $("#gpaPrevH").value = ""; renderRows(); calc(); });
     renderRows(); calc();
+
+    /* ———— المعدل المستهدف ———— */
+    const goalOut = $("#gpaGoalOut");
+    const hrsTxt = h => h === 1 ? "ساعة وحدة" : h === 2 ? "ساعتين" : h <= 10 ? h + " ساعات" : h + " ساعة";
+    const termHrs = () => st.rows.reduce((a, r) => a + (+r.h || 0), 0);
+    function goal() {
+      const pg = num(st.prev), ph = num(st.prevH), tg = num(st.target);
+      let h = num(st.goalH); if (!(h > 0)) h = 0;
+      $("#gpaGoalH").placeholder = "مثال: " + (termHrs() || 15);
+      if (!(h > 0)) h = termHrs() || 15;
+      goalOut.textContent = "";
+      const msg = (cls, html) => { const d = el("div", "gg " + cls); d.innerHTML = html; goalOut.append(d); return d; };
+      if (!(pg > 0 && pg <= 5) || !(ph > 0)) return msg("hint", "اكتب <b>معدلك التراكمي</b> و<b>ساعاتك المجتازة</b> فوق، وبعدها المعدل اللي تبيه.");
+      if (!(tg > 0 && tg <= 5)) return msg("hint", "اكتب المعدل اللي تبي توصله (من 5)، مثال: 4.50");
+      const need = (tg * (ph + h) - pg * ph) / h;
+      const best = (pg * ph + 5 * h) / (ph + h), worst = (pg * ph + 1 * h) / (ph + h);
+      if (tg <= pg && need <= 1) {
+        msg("ok", "<small>أنت فوقه أصلاً</small><b>" + pg.toFixed(2) + "</b><p>معدلك الحالي أعلى من " + tg.toFixed(2) + "، حافظ عليه 🌟</p>");
+      } else if (need <= 5) {
+        const g = [...GRADES].reverse().find(x => x[1] >= need - 1e-9) || GRADES[0];
+        const easy = need < 3.5 ? "ok" : need < 4.5 ? "mid" : "hard";
+        msg(easy, "<small>تحتاج معدل فصلي</small><b>" + Math.max(need, 1).toFixed(2) + "</b><p>يعني تقريباً <span dir=\"ltr\">" + g[0] + "</span>" + (g[0] === "A+" ? "" : " أو أعلى") + " في كل موادك، على " + hrsTxt(h) + ". " + (easy === "ok" ? "في المتناول 💪" : easy === "mid" ? "يبي لها شغل، بس تقدر 👏" : "صعبة بس ممكنة، كل درجة تفرق 🔥") + "</p>");
+      } else {
+        // كم فصل (بنفس الساعات وبمعدل 5) يحتاج
+        let n = 1, P = pg * ph, H = ph;
+        while (n < 20) { P += 5 * h; H += h; if (P / H >= tg - 1e-9) break; n++; }
+        msg("hard", "<small>هذا الفصل لحاله ما يكفي</small><b>" + best.toFixed(2) + "</b><p>هذا أعلى تراكمي توصله لو جبت <span dir=\"ltr\">A+</span> في كل شيء. " + (n <= 8 ? "بهالمستوى توصل " + tg.toFixed(2) + " خلال " + (n === 2 ? "فصلين" : n + " فصول") + " تقريباً (مع هذا الفصل)، خطوة خطوة 🤍" : "الهدف بعيد حالياً، اقعد مع مرشدك ونخطط سوا 🤝") + "</p>");
+      }
+      const r = el("div", "gg-range");
+      r.innerHTML = "<span>مدى تراكمك هذا الفصل</span><b dir=\"ltr\">" + worst.toFixed(2) + " – " + best.toFixed(2) + "</b>";
+      goalOut.append(r);
+    }
+    $("#gpaTarget").value = st.target || ""; $("#gpaGoalH").value = st.goalH || "";
+    $("#gpaTarget").addEventListener("input", e => { st.target = e.target.value; save(); goal(); });
+    $("#gpaGoalH").addEventListener("input", e => { st.goalH = e.target.value; save(); goal(); });
+    ["#gpaPrev", "#gpaPrevH"].forEach(q => $(q).addEventListener("input", goal));
+    rowsBox.addEventListener("change", goal);
+    $$("[data-gtab]").forEach(b => b.addEventListener("click", () => {
+      const g = b.dataset.gtab === "goal";
+      $$("[data-gtab]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); });
+      $("#gpaCalc").hidden = g; $("#gpaGoal").hidden = !g;
+      if (g) { goal(); if (!num(st.prev)) $("#gpaPrev").focus(); else $("#gpaTarget").focus(); }
+    }));
+    goal();
 
     const showView = v => { home.hidden = v === "gpa"; gpaV.hidden = v !== "gpa"; botPanel.classList.toggle("wide", v === "gpa"); };
     $$("[data-view]", botPanel).forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
@@ -573,6 +617,7 @@
 
     function answer(q) {
       const n = norm(q), T = toks(q);
+      if (/معدل|gpa/.test(n) && /مستهدف|ابي اوصل|ابغى اوصل|احتاج|كم لازم|ارفع|رفع/.test(n)) return [["أحسبها لك 🎯 اكتب معدلك وساعاتك والمعدل اللي تبيه، وأقولك وش تحتاج هذا الفصل."], link("احسب المعدل المستهدف", "#gpa", () => { showView("gpa"); const b = document.querySelector('[data-gtab="goal"]'); if (b) b.click(); })];
       if (/معدل|gpa|تراكمي|فصلي/.test(n) && !/رفع|ارفع|نصيح/.test(n)) return [["أكيد! افتح لك حاسبة المعدل 🧮 "], link("افتح الحاسبة", "#gpa", () => showView("gpa"))];
       if (/ساعات|ساعاتي|تطوع/.test(n)) return [["تقدر تشوف مجموع ساعاتك برقمك الجامعي، وملخّص فصلك كامل كقصة ✨ "], link("ساعاتي", "volunteer-hours.html"), " · ", link("ملخّص فصلي", "wrapped.html")];
       if (/لجن|انضم|انضمام|اسجل في النادي|عضويه/.test(n)) return [["عندنا 12 لجنة! جرّب اختبار «وش لجنتك؟» ويقترح لك الأنسب 🧩 "], link("ابدأ الاختبار", "#join", () => { setOpen(false); $("#quizOpen").click(); })];
