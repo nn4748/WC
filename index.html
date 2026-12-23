@@ -35,8 +35,8 @@
     <nav class="nav" aria-label="أقسام الموقع">
       <a href="#calendar">التقويم</a>
       <a href="#events">الفعاليات</a>
-      <a href="#about">عن النادي</a>
       <a href="#tools">أدوات الطالب</a>
+      <a href="#guides">دليلك</a>
       <a href="#gpa" data-open-gpa>حاسبة المعدل</a>
       <a href="#team">الفريق</a>
       <a href="#join">انضم</a>
@@ -64,6 +64,7 @@
     <a href="#events">الفعاليات</a>
     <a href="#about">عن النادي</a>
     <a href="#tools">أدوات الطالب</a>
+    <a href="#guides">دليلك</a>
     <a href="#team">فريق النادي</a>
     <a href="#join">انضم إلينا</a>
     <a href="#faq-sec">أسئلة شائعة</a>
@@ -364,6 +365,32 @@
     </div>
   </section>
 
+  <!-- ═══ دليلك ═══ -->
+  <section class="sec" id="guides" aria-labelledby="h-guides">
+    <div class="wrap">
+      <div class="head center">
+        <p class="eyebrow">دليلك</p>
+        <h2 id="h-guides">أدلة مصورة لكل خطوة</h2>
+        <p>شروحات النادي بالصور، تفتحها من جوالك وتمشي معها خطوة بخطوة.</p>
+      </div>
+      <div class="guides" id="guideList"></div>
+    </div>
+  </section>
+
+  <dialog class="gv" id="gv" aria-labelledby="gvT">
+    <div class="gv-head">
+      <div class="gv-t"><small id="gvTag"></small><b id="gvT"></b></div>
+      <div class="gv-acts">
+        <a class="btn btn-gold btn-sm" id="gvLink" target="_blank" rel="noopener"></a>
+        <a class="btn btn-line btn-sm" id="gvPdf" download>PDF</a>
+        <button class="icon-btn" id="gvShare" type="button" aria-label="انسخ رابط الدليل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg></button>
+        <button class="icon-btn" id="gvClose" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+    <div class="gv-body" id="gvBody"></div>
+    <div class="gv-pos" id="gvPos"></div>
+  </dialog>
+
   <!-- ═══ الفريق ═══ -->
   <section class="sec" id="team" aria-labelledby="h-team">
     <div class="wrap">
@@ -519,6 +546,7 @@
         <a href="volunteer-hours.html">⏱️ كم ساعاتي التطوعية؟</a>
         <a href="wrapped.html">✨ ملخّص فصلي</a>
         <button class="bot-act2" type="button" data-quiz>🧩 وش لجنتك؟</button>
+        <a href="#guides" data-bot>📘 دليلك: شروحات مصورة</a>
         <a href="#tools" data-bot>🧭 وين أروح؟ دليل الخدمات</a>
         <a href="#events" data-bot>📸 فعاليات النادي</a>
         <a href="#faq-sec" data-bot>❓ أسئلة شائعة</a>

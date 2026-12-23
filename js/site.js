@@ -579,6 +579,11 @@
       if (/^(مرحبا|هلا|اهلا|السلام|سلام|هاي|hi|hello)/.test(n.trim())) return [["هلا والله 👋 اسألني عن مواعيد التقويم، الاعتذار والحذف والإضافة، المعدل، الساعات، أو لجان النادي."]];
       if (/شكرا|يعطيك العافيه|مشكور/.test(n)) return [["العفو، بالتوفيق 🤍"]];
       if (/مذاكر|بومودورو|مؤقت|كم احتاج/.test(n) && !$("#exams").hidden) return [["جهزنا لك عُدّة الاختبارات: مؤقت مذاكرة وحاسبة «كم أحتاج في النهائي» 📚 "], link("افتح العُدّة", "#exams")];
+      // الأدلة المصورة
+      if (S.guides) {
+        const gb = S.guides.map(g => ({ g, s: overlap(T, toks(g.t + " " + g.k)) })).sort((a, b) => b.s - a.s)[0];
+        if (gb && gb.s >= 1 && (/كيف|طريقه|خطوات|شرح|دليل|وين/.test(n) || gb.s >= 2)) return [["عندنا دليل مصور يشرحها خطوة بخطوة 📘 "], link("دليل " + gb.g.t, "#guides", () => { setOpen(false); window.__openGuide(gb.g.id); })];
+      }
       // مواعيد التقويم
       const when = /متي|موعد|كم باقي|تاريخ|يبدا|تبدا|ينزل|تنزل|اجازه|اختبار|مكافا/.test(n);
       let bestEv = null, bestS = 0;
@@ -734,6 +739,59 @@
       "اشرب موية كثير ولا تكثر قهوة ليلة الاختبار."
     ];
     $("#tipDay").textContent = tips[Math.floor(today / 864e5) % tips.length];
+  }
+
+  /* ———— دليلك: الأدلة المصورة ———— */
+  const gList = $("#guideList"), gv = $("#gv");
+  window.__openGuide = id => openGuide(id);
+  const openGuide = (id, push) => {
+    const g = (S.guides || []).find(x => x.id === id);
+    if (!g || !gv) return;
+    $("#gvT").textContent = g.t;
+    $("#gvTag").textContent = "دليلك · " + g.pages + " صفحات";
+    const ln = $("#gvLink"); ln.textContent = g.link[0] + " ↗"; ln.href = g.link[1];
+    $("#gvPdf").href = "guides/" + g.id + ".pdf"; $("#gvPdf").setAttribute("download", g.t + ".pdf");
+    const body = $("#gvBody"); body.textContent = ""; body.scrollTop = 0;
+    for (let i = 1; i <= g.pages; i++) {
+      const im = el("img"); im.src = "guides/" + g.id + "/" + i + ".webp"; im.alt = g.t + " — صفحة " + i; im.loading = i <= 2 ? "eager" : "lazy";
+      im.width = 910; im.height = 1287; im.dataset.n = i;
+      body.append(im);
+    }
+    $("#gvPos").textContent = "1 / " + g.pages;
+    gv.dataset.id = id;
+    if (!gv.open) gv.showModal();
+    if (push !== false) history.replaceState(null, "", "#guide-" + id);
+  };
+  if (gList && S.guides) {
+    S.guides.forEach(g => {
+      const c = el("button", "guide"); c.type = "button";
+      const cov = el("span", "g-cov"); const im = el("img"); im.src = "guides/" + g.id + "/1.webp"; im.alt = ""; im.loading = "lazy"; im.width = 910; im.height = 1287; cov.append(im);
+      const bd = el("span", "g-bd");
+      bd.append(el("span", "tag", g.tag), el("b", "", g.t), el("small", "", g.d));
+      const meta = el("span", "g-meta"); meta.append(el("span", "", g.pages + " صفحات"), el("span", "g-open", "اقرأ الدليل ←"));
+      bd.append(meta);
+      c.append(cov, bd);
+      c.addEventListener("click", () => openGuide(g.id));
+      gList.append(c);
+    });
+  }
+  if (gv) {
+    const closeGv = () => { gv.close(); };
+    gv.addEventListener("close", () => { if (location.hash.startsWith("#guide-")) history.replaceState(null, "", location.pathname + location.search); });
+    $("#gvClose").addEventListener("click", closeGv);
+    gv.addEventListener("click", e => { if (e.target === gv) closeGv(); });
+    $("#gvBody").addEventListener("scroll", () => {
+      const b = $("#gvBody"), imgs = [...b.querySelectorAll("img")], mid = b.scrollTop + b.clientHeight / 2;
+      let n = 1; imgs.forEach(im => { if (im.offsetTop <= mid) n = +im.dataset.n; });
+      $("#gvPos").textContent = n + " / " + imgs.length;
+    }, { passive: true });
+    $("#gvShare").addEventListener("click", async () => {
+      const url = location.origin + location.pathname + "#guide-" + gv.dataset.id, t = $("#gvT").textContent;
+      if (navigator.share) { try { await navigator.share({ title: t, url }); } catch (e) {} }
+      else { try { await navigator.clipboard.writeText(url); $("#gvTag").textContent = "✓ انسخ الرابط"; } catch (e) {} }
+    });
+    const m = location.hash.match(/^#guide-([\w-]+)/);
+    if (m) setTimeout(() => openGuide(m[1], false), 300);
   }
 
   /* ———— اختبار «وش لجنتك؟» ———— */
