@@ -663,3 +663,11 @@ form .consent input{flex:none;width:18px;height:18px;margin-top:4px;accent-color
   body.tabbed .bot{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
   body.tabbed .cheer{z-index:65}
 }
+
+/* أزرار العضوية والساعات تحت أزرار الواجهة */
+.cta2{margin-top:10px}
+.btn-soft{background:color-mix(in srgb,var(--gold) 10%,transparent);border-color:color-mix(in srgb,var(--gold) 30%,transparent)}
+.btn-soft:hover{background:color-mix(in srgb,var(--gold) 18%,transparent)}
+.btn-soft svg{width:19px;height:19px;color:var(--gold)}
+.hero .cta{display:grid;grid-template-columns:repeat(2,minmax(0,190px))}
+@media (max-width:640px){.hero .cta{grid-template-columns:repeat(2,minmax(0,1fr))}}
