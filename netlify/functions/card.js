@@ -8,7 +8,8 @@
 const crypto = require("crypto");
 const CERTS = require("../lib/pass-certs");
 
-const SITE = "https://advisingclubimamu.netlify.app";
+// الدومين الأساسي للموقع (Netlify يعطيه تلقائياً، ويتغير لحاله لو تغيّر الدومين)
+const SITE = (process.env.URL || "https://advisingclubimamu.com").replace(/\/$/, "");
 const ID_RE = /الرقم\s*الجامعي|رقم\s*جامعي|الرقم الجامعى|university\s*id|student\s*id/i;
 
 /* ---------- قراءة الشيت ---------- */

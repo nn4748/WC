@@ -1,6 +1,7 @@
 /* ملخّص فصلك — قصة من بيانات الساعات التطوعية */
 (function () {
   "use strict";
+  const HOST = /localhost|127\.0\.0\.1/.test(location.hostname) ? "advisingclubimamu.com" : location.hostname;
   const $ = s => document.querySelector(s);
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const digits = s => String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d]/g, "");
@@ -222,7 +223,7 @@
     });
 
     x.fillStyle = "#a3b2c9"; x.font = '500 38px "IBM Plex Sans Arabic"'; x.fillText("نادي الإرشاد الأكاديمي · جامعة الإمام", 540, 1660);
-    x.direction = "ltr"; x.fillStyle = "#dcbd82"; x.font = '500 34px "IBM Plex Sans Arabic"'; x.fillText("advisingclubimamu.netlify.app", 540, 1860);
+    x.direction = "ltr"; x.fillStyle = "#dcbd82"; x.font = '500 34px "IBM Plex Sans Arabic"'; x.fillText(HOST, 540, 1860);
 
     shareBlob = await new Promise(r => c.toBlob(r, "image/png"));
     const img = $("#shareImg"); if (img && shareBlob) img.src = URL.createObjectURL(shareBlob);
@@ -232,7 +233,7 @@
     if (!shareBlob) await renderCard();
     const file = new File([shareBlob], "ملخص-فصلي.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: "ملخّص فصلي", text: "فصلي مع نادي الإرشاد الأكاديمي ✨ advisingclubimamu.netlify.app/wrapped.html" }); } catch (e) {}
+      try { await navigator.share({ files: [file], title: "ملخّص فصلي", text: "فصلي مع نادي الإرشاد الأكاديمي ✨ " + HOST + "/wrapped.html" }); } catch (e) {}
     } else download();
   }
   function download() {

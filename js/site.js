@@ -368,6 +368,14 @@
   const openTool = id => { const b = $(`[data-tool="${id}"]`); if (b) b.click(); };
   if (["services", "road", "train"].includes(location.hash.slice(1))) { openTool(location.hash.slice(1)); }
 
+  /* ———— رابط الاشتراك في التقويم على نفس دومين الموقع ———— */
+  if (!/localhost|127\.0\.0\.1/.test(location.hostname)) {
+    const ics = "webcal://" + location.host + "/calendar.ics";
+    const sc = $("#subCal"), sg = $("#subG");
+    if (sc) sc.href = ics;
+    if (sg) sg.href = "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(ics);
+  }
+
   /* ———— أرقام حية من شيت الساعات ———— */
   const setCount = (n, v) => { n.dataset.count = v; n.textContent = "0"; cnt.observe(n); };
   const ST = S.stats || {};
