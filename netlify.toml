@@ -21,6 +21,13 @@
     Cache-Control = "public, max-age=0, must-revalidate"
 
 # الاستعلام عن الساعات التطوعية
+# الرابط القديم يحوّل للدومين الجديد (مع نفس المسار والرموز، عشان بطاقات المحفظة القديمة)
+[[redirects]]
+  from = "https://advisingclubimamu.netlify.app/*"
+  to = "https://advisingclubimamu.com/:splat"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/api/hours"
   to = "/.netlify/functions/hours"
