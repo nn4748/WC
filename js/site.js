@@ -370,11 +370,13 @@
 
   /* ———— أرقام حية من شيت الساعات ———— */
   const setCount = (n, v) => { n.dataset.count = v; n.textContent = "0"; cnt.observe(n); };
-  setCount($("#stEvents"), S.events.length);
+  const ST = S.stats || {};
+  setCount($("#stEvents"), ST.events || S.events.length);
+  if (ST.members) { setCount($("#stVolN"), ST.members); $("#stVol").hidden = false; }
   fetch("/api/hours?stats=1").then(r => r.ok ? r.json() : null).then(d => {
     if (!d || !d.hours) return;
     setCount($("#stHoursN"), d.hours); $("#stHours").hidden = false;
-    setCount($("#stVolN"), d.volunteers); $("#stVol").hidden = false;
+    if (!ST.members) { setCount($("#stVolN"), d.volunteers); $("#stVol").hidden = false; }
   }).catch(() => {});
 
   /* ———— رموز الشعار ———— */

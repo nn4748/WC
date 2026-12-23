@@ -1,5 +1,5 @@
 /* يخلي الموقع يفتح حتى بدون نت: الصفحات من الشبكة أولاً، والملفات الثابتة من الذاكرة */
-const V = "irshad-v9";
+const V = "irshad-v10";
 const CORE = ["/", "/index.html", "/volunteer-hours.html", "/wrapped.html", "/css/site.css", "/js/data.js", "/js/site.js", "/js/wrapped.js", "/card.html", "/js/card.js", "/js/qrcode.js",
   "/assets/logo-w.webp", "/assets/logo-n.webp", "/assets/logo-full.webp", "/assets/logo-full-n.webp", "/assets/sanad-bot.webp", "/assets/icon-192.png", "/assets/favicon.png"];
 
