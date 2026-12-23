@@ -4,6 +4,10 @@
   command = ""
   functions = "netlify/functions"
 
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["netlify/lib/**"]
+
 [[headers]]
   for = "/*"
   [headers.values]
@@ -37,3 +41,9 @@
   for = "/manifest.webmanifest"
   [headers.values]
     Content-Type = "application/manifest+json; charset=utf-8"
+
+# بطاقة العضوية و Apple Wallet
+[[redirects]]
+  from = "/api/card"
+  to = "/.netlify/functions/card"
+  status = 200

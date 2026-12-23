@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بطاقة العضوية · نادي الإرشاد الأكاديمي</title>
+<meta name="description" content="بطاقة عضويتك في نادي الإرشاد الأكاديمي: اعرضها من الموقع أو أضفها إلى Apple Wallet.">
+<meta property="og:title" content="بطاقة العضوية · نادي الإرشاد الأكاديمي">
+<meta property="og:image" content="https://advisingclubimamu.netlify.app/assets/og.jpg">
+<meta name="theme-color" content="#06102a">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+  body{min-height:100svh;display:flex;flex-direction:column}
+  .cp{flex:1;position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;padding:clamp(28px,6vw,64px) 0 56px}
+  .cp-in{width:min(480px,100%);text-align:center}
+  .cp h1{font-size:clamp(1.8rem,6vw,2.5rem)}
+  .cp .lead{color:var(--mu);margin:10px auto 24px;max-width:40ch}
+  .gate{display:grid;gap:12px;padding:clamp(18px,4vw,26px);border-radius:24px;border:1px solid var(--bd2);background:var(--sf);box-shadow:var(--shadow);text-align:start}
+  .gate label{display:grid;gap:6px;font-size:.88rem;font-weight:600}
+  .gate input{height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--bd2);background:var(--bg);font-size:1.1rem;letter-spacing:.06em;direction:ltr;text-align:right}
+  .gate input:focus{outline:none;border-color:var(--gold)}
+  .gate input::placeholder{letter-spacing:0;color:var(--mu2);font-size:.95rem}
+  .gate .btn{margin-top:4px}
+  .gate .hint{font-size:.78rem;color:var(--mu2);text-align:center}
+  /* البطاقة */
+  .mcard{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:1.586;border-radius:22px;padding:clamp(16px,4.5vw,24px);color:#fff;text-align:start;background:linear-gradient(135deg,#0b2249 0%,#06102a 60%,#040b1f 100%);border:1px solid rgba(220,189,130,.28);box-shadow:0 30px 70px -30px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.06);display:grid;grid-template-rows:auto 1fr auto}
+  .mcard.lead{background:linear-gradient(135deg,#163a6a 0%,#0b2249 55%,#06102a 100%);border-color:rgba(220,189,130,.6)}
+  .mcard::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 80% at 100% 0%,rgba(220,189,130,.14),transparent 60%),radial-gradient(50% 60% at 0% 100%,rgba(131,149,168,.12),transparent 70%)}
+  .mcard i.p{position:absolute;z-index:-1;height:16%;border-radius:999px}
+  .mcard i.p1{width:34%;left:-8%;top:16%;background:rgba(13,45,84,.9)}
+  .mcard i.p2{width:22%;left:6%;bottom:12%;border:1px solid rgba(214,226,245,.14)}
+  .mcard i.p3{width:16%;left:-4%;bottom:34%;background:rgba(220,189,130,.85)}
+  .mc-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .mc-brand{display:flex;align-items:center;gap:10px}
+  .mc-brand img{width:clamp(34px,10vw,44px)}
+  .mc-brand b{display:block;font-family:var(--f-head);font-weight:600;font-size:clamp(.82rem,3.4vw,.98rem);line-height:1.25}
+  .mc-brand small{display:block;font-size:clamp(.6rem,2.4vw,.7rem);color:rgba(255,255,255,.65)}
+  .mc-tag{padding:3px 10px;border-radius:999px;font-size:clamp(.6rem,2.4vw,.7rem);font-weight:600;color:#081333;background:#dcbd82;white-space:nowrap}
+  .mc-mid{align-self:center}
+  .mc-mid small{display:block;font-size:clamp(.62rem,2.5vw,.72rem);color:#dcbd82;font-weight:600}
+  .mc-name{font-family:var(--f-head);font-weight:600;font-size:clamp(1.15rem,5.6vw,1.6rem);line-height:1.3}
+  .mc-en{font-size:clamp(.66rem,2.6vw,.78rem);color:rgba(255,255,255,.6);direction:ltr;text-align:right;letter-spacing:.04em}
+  .mc-bot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .mc-meta{display:grid;gap:4px;min-width:0}
+  .mc-meta div small{display:block;font-size:clamp(.58rem,2.3vw,.66rem);color:#dcbd82;font-weight:600;line-height:1.3}
+  .mc-meta div b{display:block;font-weight:500;font-size:clamp(.72rem,3vw,.86rem);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mc-meta{gap:3px}
+  .mc-st{display:inline-flex;align-items:center;gap:6px;margin-top:2px;font-size:clamp(.62rem,2.5vw,.74rem);font-weight:600;color:#9be3b5}
+  .mc-st i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(155,227,181,.18)}
+  .mc-st.off{color:#f2a3a3}.mc-st.off i{box-shadow:0 0 0 3px rgba(242,163,163,.18)}
+  .mcard.off{filter:saturate(.25)}
+  .mcard{aspect-ratio:auto;min-height:calc(min(480px,100vw - 40px) / 1.586)}
+  .mc-mid{margin:10px 0}
+  .mc-qr{flex:none;width:clamp(58px,19vw,84px);aspect-ratio:1;padding:5px;border-radius:10px;background:#fff}
+  .mc-qr canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+  .acts{display:grid;gap:10px;margin-top:20px}
+  .wallet{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border-radius:14px;background:#000;color:#fff;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,.18)}
+  .wallet svg{width:26px;height:26px}
+  .wallet:hover{background:#111}
+  .wnote{font-size:.8rem;color:var(--mu2)}
+  .ok-badge{display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;padding:8px 16px;border-radius:999px;font-weight:600;font-size:.92rem;color:var(--c-holiday);background:color-mix(in srgb,var(--c-holiday) 12%,transparent)}
+  .bad-badge{color:var(--c-exam);background:color-mix(in srgb,var(--c-exam) 12%,transparent)}
+  .linkish{border:0;background:none;color:var(--mu2);font-size:.84rem;text-decoration:underline;text-underline-offset:3px}
+  .mini-foot{padding:18px 0 26px;text-align:center;font-size:.82rem;color:var(--mu2);border-top:1px solid var(--bd)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="index.html" aria-label="نادي الإرشاد الأكاديمي، الرئيسية">
+      <img class="logo-dark" src="assets/logo-w.webp" alt="" width="42" height="40">
+      <img class="logo-light" src="assets/logo-n.webp" alt="" width="42" height="40">
+      <span><b>نادي الإرشاد الأكاديمي</b><small>بطاقة العضوية</small></span>
+    </a>
+    <div class="bar-actions" style="margin-inline-start:auto">
+      <a class="btn btn-line btn-sm" href="index.html">الرئيسية</a>
+    </div>
+  </div>
+</header>
+
+<main class="cp">
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="wrap cp-in" id="root"></div>
+</main>
+<footer class="mini-foot"><span class="cr">By وليد الأصيقع</span> · <span class="cr">Developed by Noura Alissa</span></footer>
+
+<script src="js/qrcode.js"></script>
+<script src="js/card.js"></script>
+</body>
+</html>

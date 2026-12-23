@@ -1,0 +1,10 @@
+{
+  "name": "advising-club-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "موقع نادي الإرشاد الأكاديمي — دوال Netlify",
+  "dependencies": {
+    "node-forge": "^1.4.4",
+    "passkit-generator": "^3.7.0"
+  }
+}
