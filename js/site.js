@@ -21,7 +21,7 @@
   const onScroll = () => {
     const y = scrollY, max = root.scrollHeight - innerHeight;
     top.classList.toggle("stuck", y > 10);
-    prog.style.transform = "scaleX(" + (max > 0 ? y / max : 0) + ")";
+    if (prog) prog.style.transform = "scaleX(" + (max > 0 ? y / max : 0) + ")";
   };
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
@@ -55,7 +55,7 @@
   const cnt = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     cnt.unobserve(e.target);
-    const to = +e.target.dataset.count, t0 = performance.now(), dur = reduce ? 0 : 1400;
+    const to = +e.target.dataset.count, t0 = performance.now(), dur = 0;
     const tick = t => {
       const k = dur ? Math.min(1, (t - t0) / dur) : 1;
       e.target.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
@@ -253,6 +253,34 @@
   } else {
     $("#count").hidden = true;
   }
+
+  // المواعيد القادمة (مختصرة)
+  (function upnext() {
+    const ul = $("#upnext");
+    const list = evs.filter(e => e.e2 >= today).slice(0, 4);
+    if (!list.length) { ul.append(el("li", "ag-empty", "انتهت مواعيد الفصل.")); return; }
+    list.forEach(e => {
+      const li = el("li");
+      li.style.setProperty("--c", S.types[e.type].c);
+      const d = diffDays(today, e.s);
+      const rel = e.s <= today ? (e.to ? "جارية الحين" : "اليوم") : d === 1 ? "بكرة" : d === 2 ? "بعد يومين" : "بعد " + d + (d <= 10 ? " أيام" : " يوم");
+      const dd = el("span", "up-d");
+      dd.append(el("b", "", e.s.getDate()), el("small", "", MONTHS[e.s.getMonth()]));
+      const tt = el("span", "up-t");
+      tt.append(el("b", "", e.t), el("small", "", DAYS[e.s.getDay()] + " · " + hFull(e.s)));
+      li.append(dd, tt, el("span", "up-rel", rel));
+      ul.append(li);
+    });
+  })();
+  const calToggle = $("#calToggle"), calFull = $("#calFull");
+  calToggle.addEventListener("click", () => {
+    const open = calFull.hidden;
+    calFull.hidden = !open;
+    calToggle.setAttribute("aria-expanded", open);
+    calToggle.querySelector("span").textContent = open ? "إخفاء التقويم" : "عرض التقويم كامل";
+    calToggle.classList.toggle("open", open);
+    if (open) renderCal();
+  });
   renderCal();
 
   /* ════════════ الفعاليات ════════════ */
@@ -286,19 +314,6 @@
   lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
   lb.addEventListener("keydown", e => { if (e.key === "ArrowLeft") openLb(lbi + 1); if (e.key === "ArrowRight") openLb(lbi - 1); });
 
-
-  /* ———— نقاط سحب الفعاليات في الجوال ———— */
-  const evDots = $("#evDots");
-  S.events.forEach(() => evDots.append(el("i")));
-  const syncDots = () => {
-    const cards = $$(".ev", bento);
-    const mid = bento.getBoundingClientRect().left + bento.clientWidth / 2;
-    let best = 0, bd = Infinity;
-    cards.forEach((c, i) => { const r = c.getBoundingClientRect(); const d = Math.abs(r.left + r.width / 2 - mid); if (d < bd) { bd = d; best = i; } });
-    $$("i", evDots).forEach((d, i) => d.classList.toggle("on", i === best));
-  };
-  bento.addEventListener("scroll", () => requestAnimationFrame(syncDots), { passive: true });
-  syncDots();
 
   /* ———— توهج يتبع الماوس ———— */
   if (matchMedia("(hover: hover)").matches) {
@@ -487,23 +502,6 @@
     addEventListener("keydown", e => { if (e.key === "Escape") setOpen(false); });
     document.addEventListener("click", e => { if (!botEl.contains(e.target)) setOpen(false); });
 
-    // نصيحة صغيرة مرة وحدة لكل قسم
-    const TIPS = {
-      calendar: "اضغط على أي شهر، وتقدر تضيف المواعيد لتقويم جوالك 📅",
-      tools: "تبي تعرف وين تروح؟ اكتب مشكلتك في البحث 🧭"
-    };
-    const shown = new Set();
-    const tipObs = new IntersectionObserver(es => es.forEach(e => {
-      const id = e.target.id;
-      if (!e.isIntersecting || shown.has(id) || !botPanel.hidden) return;
-      shown.add(id);
-      botTip.textContent = TIPS[id];
-      botTip.hidden = false;
-      clearTimeout(tipT);
-      tipT = setTimeout(() => { botTip.hidden = true; }, 4500);
-    }), { threshold: .35 });
-    Object.keys(TIPS).forEach(id => { const n = document.getElementById(id); if (n) tipObs.observe(n); });
-    botTip.addEventListener("click", () => setOpen(true));
   }
 
   $("#yr").textContent = new Date().getFullYear();

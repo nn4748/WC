@@ -795,3 +795,72 @@ main{counter-reset:sec}
   .stats-in{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .svc-more{grid-column:1/-1;justify-self:center;margin-top:6px}
+
+/* ════════════ ثبات: بدون حركات تلقائية ════════════ */
+[data-rv]{opacity:1!important;transform:none!important;transition:none!important}
+.aurora,.ring,.finale-glow,.bot-btn,.bot:not(.open) .bot-btn,.kicker i,.count-dot,.sanad{animation:none!important}
+.aurora{inset:0;filter:blur(30px);opacity:.45}
+.top,.top.stuck{transition:none}
+html{scroll-behavior:auto}
+.card:hover,.programs li:hover,.ev:hover img{transform:none}
+.btn-gold::after{display:none}
+.btn-gold:hover{transform:none;filter:brightness(1.05)}
+.card::after,.lead-card::after{display:none}
+.bot{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;inset-inline-end:16px!important}
+.bot-tip,.bot-panel{bottom:72px!important}
+.bot-btn{width:54px!important;height:54px!important}
+body{padding-bottom:0!important}
+.foot{margin-bottom:0!important;padding-bottom:28px!important}
+
+/* المواعيد القادمة */
+.upnext{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.upnext li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--bd)}
+.up-d{flex:none;width:50px;text-align:center;padding:6px 0;border-radius:12px;line-height:1.1;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.up-d b{display:block;font-family:var(--f-head);font-size:1.2rem}
+.up-d small{font-size:.66rem;font-weight:700}
+.up-t{flex:1;min-width:0}
+.up-t b{display:block;font-size:.94rem;line-height:1.4}
+.up-t small{display:block;color:var(--mu);font-size:.76rem}
+.up-rel{flex:none;font-size:.74rem;font-weight:700;color:var(--mu)}
+.cal-toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:12px;border-radius:14px;border:1px dashed var(--bd2);background:transparent;font-weight:700;color:var(--mu)}
+.cal-toggle svg{width:18px;height:18px}
+.cal-toggle.open svg{transform:rotate(180deg)}
+.cal-toggle:hover{color:var(--tx);border-color:var(--gold)}
+.cal-full{margin-top:18px;padding-top:18px;border-top:1px solid var(--bd)}
+.cal2{max-width:880px}
+.cal2 .clock .sec-s{display:none}
+
+/* الفعاليات في الجوال: شبكة هادئة */
+@media (max-width:640px){
+  .upnext{grid-template-columns:minmax(0,1fr)}
+  .up-rel{display:none}
+  .cal-bar .term{display:none}
+  .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px;gap:10px;overflow:visible;margin:0;padding:0}
+  .ev,.ev:nth-child(1),.ev:nth-child(4){height:auto;flex:none;grid-column:auto;grid-row:auto}
+  .ev:nth-child(1){grid-column:1/-1;grid-row:span 1}
+  .ev .ev-bd{padding:10px 12px}
+  .ev .ev-bd span,.ev:nth-child(1) .ev-bd span{display:none}
+  .ev .ev-bd b,.ev:nth-child(1) .ev-bd b{font-size:.86rem;line-height:1.35}
+  .ev .ev-bd small{font-size:.64rem}
+  .ev .zoom{display:none}
+  .hours-band{padding:20px;gap:14px}
+  .hours-band h3{font-size:1.2rem}
+  .hours-band p{font-size:.9rem}
+  .hours-band .btn{width:100%}
+  .hero-in{padding-block:48px 64px}
+  .next{margin-top:24px}
+}
+/* تكرار أقل */
+.cal2 .count{display:none}
+.cal-bar{grid-template-columns:minmax(0,1fr)}
+.cal-bar .term{display:flex!important;padding:12px 16px}
+.foot-in > img{width:110px!important;height:auto}
+@media (max-width:640px){
+  .up-rel{display:block;font-size:.7rem}
+  .foot-in > img{width:80px!important}
+  .programs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .programs li{flex-direction:column;align-items:flex-start;gap:10px;padding:14px}
+  .programs li span:not(.ico){display:none}
+  .programs .ico{width:38px;height:38px}
+  .programs b{font-size:.92rem}
+}
