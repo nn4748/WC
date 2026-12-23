@@ -1,0 +1,401 @@
+(function () {
+  "use strict";
+  const S = window.SITE;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const root = document.documentElement;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ———— الوضع الفاتح والداكن ———— */
+  const stored = (() => { try { return localStorage.getItem("theme"); } catch (e) { return null; } })();
+  if (stored) root.dataset.theme = stored;
+  const isDark = () => root.dataset.theme === "dark" || (root.dataset.theme !== "light" && !matchMedia("(prefers-color-scheme: light)").matches);
+  $$("[data-theme-btn]").forEach(b => b.addEventListener("click", () => {
+    root.dataset.theme = isDark() ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+  }));
+
+  /* ———— الترويسة وشريط التقدم ———— */
+  const top = $(".top"), prog = $(".prog");
+  const onScroll = () => {
+    const y = scrollY, max = root.scrollHeight - innerHeight;
+    top.classList.toggle("stuck", y > 10);
+    prog.style.transform = "scaleX(" + (max > 0 ? y / max : 0) + ")";
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ———— قائمة الجوال ———— */
+  const sheet = $("#sheet");
+  const setSheet = open => {
+    sheet.classList.toggle("open", open);
+    document.body.style.overflow = open ? "hidden" : "";
+    $("#menuBtn").setAttribute("aria-expanded", open);
+  };
+  $("#menuBtn").addEventListener("click", () => setSheet(true));
+  $("#sheetClose").addEventListener("click", () => setSheet(false));
+  $$("#sheet a").forEach(a => a.addEventListener("click", () => setSheet(false)));
+  addEventListener("keydown", e => { if (e.key === "Escape") setSheet(false); });
+
+  /* ———— تتبع القسم الحالي ———— */
+  const links = $$(".nav a[href^='#']");
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  links.forEach(a => { const s = $(a.getAttribute("href")); if (s) spy.observe(s); });
+
+  /* ———— الظهور عند التمرير ———— */
+  const rv = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); rv.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -8% 0px" });
+  const watch = () => $$("[data-rv]:not(.in)").forEach(n => rv.observe(n));
+
+  /* ———— العدادات ———— */
+  const cnt = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    cnt.unobserve(e.target);
+    const to = +e.target.dataset.count, t0 = performance.now(), dur = reduce ? 0 : 1400;
+    const tick = t => {
+      const k = dur ? Math.min(1, (t - t0) / dur) : 1;
+      e.target.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }), { threshold: .6 });
+  $$("[data-count]").forEach(n => cnt.observe(n));
+
+  /* ════════════ التقويم الأكاديمي ════════════ */
+  const MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  const DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  const ORD = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر","الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","الثامن عشر","التاسع عشر"];
+  const D = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const key = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const diffDays = (a, b) => Math.round((b - a) / 864e5);
+  let hijriDay, hijriFull;
+  try {
+    hijriDay = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric" });
+    hijriFull = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "long", year: "numeric" });
+  } catch (e) { hijriDay = hijriFull = null; }
+  const hDay = d => hijriDay ? hijriDay.format(d).replace(/\D/g, "") : "";
+  const hFull = d => hijriFull ? hijriFull.format(d).replace(/\s*هـ$/, "") + "هـ" : "";
+  const gFull = d => DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+
+  // اليوم (يمكن تجربته بإضافة ?today=2026-09-20 للرابط)
+  const qToday = new URLSearchParams(location.search).get("today");
+  const now0 = qToday && /^\d{4}-\d{2}-\d{2}$/.test(qToday) ? D(qToday) : new Date();
+  const today = new Date(now0.getFullYear(), now0.getMonth(), now0.getDate());
+
+  const T = S.term, tStart = D(T.start), tEnd = D(T.end), brk = D(T.breakWeek);
+  const brkIdx = diffDays(tStart, brk) / 7;
+  function weekOf(d) {
+    if (d < tStart || d > tEnd) return null;
+    const i = Math.floor(diffDays(tStart, d) / 7);
+    if (i === brkIdx) return { brk: true };
+    return { n: i < brkIdx ? i + 1 : i };
+  }
+  const inBreak = d => { const w = weekOf(d); return !!(w && w.brk); };
+
+  // توسيع المواعيد لكل يوم
+  const evs = S.calendar.map((e, i) => ({ ...e, i, s: D(e.d), e2: D(e.to || e.d) })).sort((a, b) => a.s - b.s);
+  const byDay = {};
+  evs.forEach(e => { for (let d = e.s; d <= e.e2; d = addDays(d, 1)) (byDay[key(d)] = byDay[key(d)] || []).push(e); });
+
+  const months = [];
+  for (let d = new Date(tStart.getFullYear(), tStart.getMonth(), 1); d <= tEnd; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) months.push(d);
+
+  let curMonth = today < tStart ? 0 : today > tEnd ? months.length - 1 : months.findIndex(m => m.getMonth() === today.getMonth() && m.getFullYear() === today.getFullYear());
+  if (curMonth < 0) curMonth = 0;
+  let filter = "all", selected = null;
+
+  // تبويبات الأشهر
+  const mBox = $("#months");
+  months.forEach((m, i) => {
+    const b = el("button", "month");
+    b.type = "button";
+    b.setAttribute("role", "tab");
+    b.append(el("b", "", MONTHS[m.getMonth()]), el("small", "", m.getFullYear()));
+    const dots = el("span", "dots");
+    const types = new Set(evs.filter(e => e.s.getMonth() === m.getMonth() && e.s.getFullYear() === m.getFullYear()).map(e => e.type));
+    types.forEach(t => { const i2 = el("i"); i2.style.setProperty("--c", S.types[t].c); dots.append(i2); });
+    b.append(dots);
+    b.addEventListener("click", () => { curMonth = i; selected = null; renderCal(); });
+    mBox.append(b);
+  });
+
+  // الفلاتر
+  const fBox = $("#filters");
+  [["all", "الكل", null], ...Object.entries(S.types).map(([k, v]) => [k, v.label, v.c])].forEach(([k, label, c]) => {
+    const b = el("button", "chip" + (k === "all" ? " on" : ""));
+    b.type = "button";
+    if (c) { b.style.setProperty("--c", c); b.append(el("i")); }
+    b.append(document.createTextNode(label));
+    b.setAttribute("aria-pressed", k === "all");
+    b.addEventListener("click", () => {
+      filter = k;
+      $$(".chip", fBox).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+      renderCal();
+    });
+    fBox.append(b);
+  });
+
+  const grid = $("#days"), agList = $("#agList");
+  function renderCal() {
+    const m = months[curMonth];
+    $$(".month", mBox).forEach((b, i) => { b.classList.toggle("on", i === curMonth); b.setAttribute("aria-selected", i === curMonth); });
+    const on = $$(".month", mBox)[curMonth];
+    if (on) mBox.scrollTo({ left: on.offsetLeft - mBox.clientWidth / 2 + on.clientWidth / 2, behavior: reduce ? "auto" : "smooth" });
+    $("#calTitle").textContent = MONTHS[m.getMonth()] + " " + m.getFullYear();
+
+    grid.textContent = "";
+    const first = new Date(m.getFullYear(), m.getMonth(), 1);
+    const last = new Date(m.getFullYear(), m.getMonth() + 1, 0);
+    for (let ws = addDays(first, -first.getDay()); ws <= last; ws = addDays(ws, 7)) {
+      // رقم الأسبوع (من أول يوم دراسي في الصف)
+      let w = null;
+      for (let k = 0; k < 7 && !w; k++) w = weekOf(addDays(ws, k));
+      const wk = el("div", "wk" + (w && w.brk ? " brk" : ""));
+      wk.textContent = w ? (w.brk ? "إجازة" : w.n) : "";
+      if (w) wk.title = w.brk ? "أسبوع إجازة الخريف" : "الأسبوع " + ORD[w.n - 1];
+      grid.append(wk);
+
+      for (let k = 0; k < 7; k++) {
+        const d = addDays(ws, k), kk = key(d), list = byDay[kk] || [];
+        const b = el("button", "day");
+        b.type = "button";
+        if (d.getMonth() !== m.getMonth()) { b.classList.add("out"); b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); grid.append(b); continue; }
+        if (d < tStart || d > tEnd) b.classList.add("off");
+        if (k >= 5) b.classList.add("wkend");
+        if (inBreak(d)) b.classList.add("brk");
+        if (+d === +today) b.classList.add("today");
+        if (selected && +d === +selected) b.classList.add("sel");
+        const shown = list.filter(e => filter === "all" || e.type === filter);
+        if (filter !== "all" && list.length && !shown.length) b.classList.add("dim");
+        b.append(el("span", "g", d.getDate()), el("span", "h", hDay(d)));
+        const pills = el("span", "pills");
+        shown.forEach(e => { const p = el("span", "pill", e.t); p.style.setProperty("--c", S.types[e.type].c); pills.append(p); });
+        b.append(pills);
+        b.setAttribute("aria-label", gFull(d) + (list.length ? "، " + list.map(e => e.t).join("، ") : ""));
+        b.addEventListener("click", () => { selected = d; renderCal(); });
+        grid.append(b);
+      }
+    }
+    renderAgenda();
+  }
+
+  function renderAgenda() {
+    const m = months[curMonth];
+    const list = evs.filter(e => (e.s.getMonth() === m.getMonth() && e.s.getFullYear() === m.getFullYear()) && (filter === "all" || e.type === filter));
+    agList.textContent = "";
+    const info = $("#dayInfo");
+    if (selected) {
+      const w = weekOf(selected), l = (byDay[key(selected)] || []);
+      info.textContent = gFull(selected) + " · " + hFull(selected) + (w ? " · " + (w.brk ? "إجازة الخريف" : "الأسبوع " + ORD[w.n - 1]) : "") + (l.length ? "" : (selected >= tStart && selected <= tEnd ? " · ما فيه مواعيد" : ""));
+      info.hidden = false;
+    } else info.hidden = true;
+    $("#agCount").textContent = list.length ? list.length + " مواعيد" : "";
+    if (!list.length) { agList.append(el("p", "ag-empty", "ما فيه مواعيد في هذا الشهر" + (filter !== "all" ? " ضمن هذا التصنيف" : "") + ".")); return; }
+    list.forEach(e => {
+      const r = el("div", "ag" + (e.e2 < today ? " past" : "") + (selected && selected >= e.s && selected <= e.e2 ? " hit" : ""));
+      r.style.setProperty("--c", S.types[e.type].c);
+      const dd = el("div", "ag-d");
+      dd.append(el("b", "", e.s.getDate() + (e.to ? "–" + e.e2.getDate() : "")), el("small", "", MONTHS[e.s.getMonth()]));
+      const tt = el("div", "ag-t");
+      tt.append(el("b", "", e.t), el("span", "", DAYS[e.s.getDay()] + " · " + hFull(e.s) + (e.n ? " · " + e.n : "")));
+      const ib = el("button", "ics");
+      ib.type = "button";
+      ib.title = "أضف لتقويمي";
+      ib.setAttribute("aria-label", "أضف «" + e.t + "» لتقويمي");
+      ib.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>';
+      ib.addEventListener("click", () => downloadICS([e], "academic-advising-" + e.d + ".ics"));
+      r.append(dd, tt, ib);
+      agList.append(r);
+      if (r.classList.contains("hit")) r.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    });
+  }
+
+  // ملف ics
+  function downloadICS(list, name) {
+    const f = d => key(d).replace(/-/g, "");
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Academic Advising Club//AR", "CALSCALE:GREGORIAN", "X-WR-CALNAME:التقويم الأكاديمي - نادي الإرشاد الأكاديمي"];
+    list.forEach(e => lines.push("BEGIN:VEVENT", "UID:" + e.d + "-" + e.i + "@advisingclubimamu", "DTSTAMP:" + f(today) + "T000000Z",
+      "DTSTART;VALUE=DATE:" + f(e.s), "DTEND;VALUE=DATE:" + f(addDays(e.e2, 1)), "SUMMARY:" + e.t, "DESCRIPTION:" + (e.n || S.types[e.type].label) + " — نادي الإرشاد الأكاديمي", "END:VEVENT"));
+    lines.push("END:VCALENDAR");
+    const a = el("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" }));
+    a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  $("#icsAll").addEventListener("click", () => downloadICS(evs, "academic-calendar-1448.ics"));
+
+  // تقدم الفصل
+  (function term() {
+    const total = diffDays(tStart, tEnd) + 1;
+    const done = Math.max(0, Math.min(total, diffDays(tStart, today) + 1));
+    const w = weekOf(today);
+    $("#termWeek").textContent = today < tStart ? "قبل بداية الفصل" : today > tEnd ? "انتهى الفصل" : w.brk ? "إجازة الخريف" : "الأسبوع " + ORD[w.n - 1];
+    $("#termPct").textContent = Math.round(done / total * 100) + "%";
+    requestAnimationFrame(() => setTimeout(() => { $("#termBar").style.width = (done / total * 100) + "%"; }, 300));
+  })();
+
+  // الموعد القادم والعد التنازلي
+  const next = evs.find(e => e.e2 >= today && e.s >= today) || evs.find(e => e.e2 >= today);
+  if (next) {
+    const c = S.types[next.type].c;
+    const days = diffDays(today, next.s);
+    // بطاقة البطل
+    const nc = $("#nextCard");
+    nc.style.setProperty("--ev", c);
+    $("#nextNum").textContent = days <= 0 ? "اليوم" : days;
+    $("#nextUnit").textContent = days <= 0 ? "" : days === 1 ? "يوم" : days === 2 ? "يومين" : days <= 10 ? "أيام" : "يوم";
+    $("#nextTitle").textContent = next.t;
+    $("#nextDate").textContent = gFull(next.s);
+    nc.hidden = false;
+    nc.addEventListener("click", () => { curMonth = months.findIndex(m => m.getMonth() === next.s.getMonth() && m.getFullYear() === next.s.getFullYear()); selected = next.s; renderCal(); });
+    // العد التنازلي
+    const box = $("#count");
+    box.style.setProperty("--ev", c);
+    $("#cdTitle").textContent = next.t;
+    $("#cdDate").textContent = gFull(next.s) + " · " + hFull(next.s);
+    const target = next.s.getTime();
+    const tick = () => {
+      let ms = Math.max(0, target - (qToday ? today.getTime() : Date.now()));
+      if (ms === 0 && days <= 0) { $("#cdClock").hidden = true; $("#cdToday").hidden = false; return; }
+      const dd = Math.floor(ms / 864e5); ms -= dd * 864e5;
+      const hh = Math.floor(ms / 36e5); ms -= hh * 36e5;
+      const mm = Math.floor(ms / 6e4); ms -= mm * 6e4;
+      $("#cdD").textContent = dd; $("#cdH").textContent = hh; $("#cdM").textContent = mm; $("#cdS").textContent = Math.floor(ms / 1e3);
+    };
+    tick(); setInterval(tick, 1000);
+  } else {
+    $("#count").hidden = true;
+  }
+  renderCal();
+
+  /* ════════════ الفعاليات ════════════ */
+  const bento = $("#bento"), lb = $("#lb");
+  let lbi = 0;
+  S.events.forEach((e, i) => {
+    const b = el("button", "ev");
+    b.type = "button";
+    b.setAttribute("data-rv", "");
+    b.style.transitionDelay = (i % 4) * 70 + "ms";
+    const img = el("img"); img.src = e.img; img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.width = 960; img.height = 720;
+    const bd = el("span", "ev-bd");
+    bd.append(el("small", "", e.date), el("b", "", e.t), el("span", "", e.p));
+    b.append(img, bd);
+    b.setAttribute("aria-label", e.t + "، " + e.date);
+    b.addEventListener("click", () => openLb(i));
+    bento.append(b);
+  });
+  function openLb(i) {
+    lbi = (i + S.events.length) % S.events.length;
+    const e = S.events[lbi];
+    $("#lbImg").src = e.img; $("#lbImg").alt = e.t;
+    $("#lbT").textContent = e.t; $("#lbP").textContent = e.p; $("#lbD").textContent = e.date;
+    if (!lb.open) lb.showModal();
+  }
+  $("#lbPrev").addEventListener("click", () => openLb(lbi + 1));
+  $("#lbNext").addEventListener("click", () => openLb(lbi - 1));
+  $("#lbClose").addEventListener("click", () => lb.close());
+  lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
+  lb.addEventListener("keydown", e => { if (e.key === "ArrowLeft") openLb(lbi + 1); if (e.key === "ArrowRight") openLb(lbi - 1); });
+
+  /* ———— رموز الشعار ———— */
+  $$(".sym").forEach(b => b.addEventListener("click", () => {
+    $$(".sym").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-expanded", x === b); });
+  }));
+
+  /* ———— دليل الخدمات ———— */
+  let svcType = "الكل";
+  const chips = $("#svcChips"), svcList = $("#svcList"), q = $("#q"), empty = $("#svcEmpty");
+  ["الكل", ...new Set(S.services.map(s => s[1]))].forEach(t => {
+    const b = el("button", "chip" + (t === "الكل" ? " on" : ""), t);
+    b.type = "button";
+    b.setAttribute("aria-pressed", t === "الكل");
+    b.addEventListener("click", () => {
+      svcType = t;
+      $$(".chip", chips).forEach(c => { c.classList.toggle("on", c === b); c.setAttribute("aria-pressed", c === b); });
+      renderSvc();
+    });
+    chips.append(b);
+  });
+  function renderSvc() {
+    const s = q.value.trim();
+    const r = S.services.filter(o => (svcType === "الكل" || o[1] === svcType) && (!s || o.join(" ").includes(s)));
+    svcList.textContent = "";
+    r.forEach(o => {
+      const c = el("article", "card svc");
+      c.append(el("span", "tag", o[1]), el("h3", "", o[0]), el("p", "meta", "↖ " + o[2]), el("p", "", o[3]), el("p", "tip", "نصيحة: " + o[4]));
+      svcList.append(c);
+    });
+    empty.hidden = r.length > 0;
+  }
+  q.addEventListener("input", renderSvc);
+  renderSvc();
+
+  /* ———— تدريب الحالات ———— */
+  const C = S.cases, box = $("#sim");
+  let ci = 0, pts = 0;
+  function simStart() {
+    ci = 0; pts = 0; box.textContent = "";
+    const b = el("button", "btn btn-gold", "ابدأ الجلسة"); b.type = "button"; b.addEventListener("click", simShow);
+    box.append(el("p", "meta", "جلسة تدريبية"), el("h3", "", "أنت الحين في دور المرشد"), el("p", "say", "بتواجه " + C.length + " حالات من واقع الطلاب. اختر في كل حالة الاستجابة اللي تشوفها أنسب، وبيطلع لك تعليق على اختيارك."), b);
+  }
+  function simShow() {
+    if (ci >= C.length) return simEnd();
+    const c = C[ci]; box.textContent = "";
+    const p = el("div", "sim-prog"), f = el("i"); f.style.width = (ci / C.length * 100) + "%"; p.append(f);
+    const os = el("div");
+    c.o.forEach(o => {
+      const b = el("button", "opt", o[0]); b.type = "button";
+      b.addEventListener("click", () => {
+        pts += o[1]; os.textContent = "";
+        const fb = el("p", "fb", o[2]);
+        fb.style.setProperty("--c", o[1] === 2 ? "var(--c-holiday)" : o[1] === 1 ? "var(--c-reward)" : "var(--c-exam)");
+        const nb = el("button", "btn btn-gold btn-sm", ci + 1 < C.length ? "الحالة التالية" : "شوف النتيجة"); nb.type = "button";
+        nb.addEventListener("click", () => { ci++; simShow(); });
+        os.append(fb, nb); nb.focus();
+      });
+      os.append(b);
+    });
+    box.append(p, el("p", "meta", "الحالة " + (ci + 1) + " من " + C.length + " · " + c.c), el("p", "say", c.m), el("b", "", "كيف تستجيب؟"), os);
+  }
+  function simEnd() {
+    const mx = C.length * 2, l = pts >= mx * .8 ? "مرشد متمكن" : pts >= mx * .5 ? "مرشد واعد" : "تحتاج تدريب أكثر";
+    box.textContent = "";
+    const sc = el("div", "score");
+    for (let i = 0; i < C.length; i++) sc.append(el("i", i < Math.round(pts / 2) ? "on" : ""));
+    const b = el("button", "btn btn-line", "أعد الجلسة"); b.type = "button"; b.addEventListener("click", simStart);
+    box.append(el("p", "meta", "نتيجتك"), el("h3", "res", l), sc, el("p", "", pts + " من " + mx + " نقطة. ركّز دائماً على الإنصات وفهم السبب، ثم عرض الخيارات والإحالة عند الحاجة."), el("br"), b);
+  }
+  simStart();
+
+  /* ———— الأسئلة الشائعة ———— */
+  const faq = $("#faq");
+  S.faq.forEach(x => { const d = el("details"); d.setAttribute("data-rv", ""); d.append(el("summary", "", x[0]), el("p", "", x[1])); faq.append(d); });
+
+  /* ———— نموذج الانضمام (Google Forms) ———— */
+  const GF = "https://docs.google.com/forms/d/e/1FAIpQLSc7sFrMWBearOUoxTfnMxqpp7bNcQHto_s6wR1m6NcpnRqsyA/";
+  const ENTRIES = { name: "entry.706794571", id: "entry.1603345680", major: "entry.94461356", level: "entry.274467710", interest: "entry.575178414", why: "entry.1476900092" };
+  const JF = $("#joinForm"), GB = $("#gform"), OK = $("#ok"), ERR = $("#err");
+  JF.addEventListener("submit", async e => {
+    e.preventDefault();
+    OK.hidden = ERR.hidden = true;
+    if (!JF.checkValidity()) { ERR.hidden = false; return; }
+    const data = new URLSearchParams();
+    for (const k in ENTRIES) { const v = (JF.elements[k] && JF.elements[k].value || "").trim(); if (v) data.set(ENTRIES[k], v); }
+    const label = GB.textContent; GB.disabled = true; GB.textContent = "جارٍ الإرسال…";
+    try {
+      await fetch(GF + "formResponse", { method: "POST", mode: "no-cors", body: data });
+      JF.reset(); OK.hidden = false;
+    } catch (err) {
+      window.open(GF + "viewform?usp=pp_url&" + data.toString(), "_blank", "noopener");
+    } finally { GB.disabled = false; GB.textContent = label; }
+  });
+
+  $("#yr").textContent = new Date().getFullYear();
+  watch();
+})();
